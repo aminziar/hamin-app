@@ -197,7 +197,7 @@ main.active{display:block}
 .score-box .info-row{font-size:10px;opacity:.9;font-weight:800;margin-top:7px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .score-box .appa-badge{display:inline-block;background:rgba(255,255,255,.25);padding:3px 9px;border-radius:12px;font-size:10px;font-weight:900;margin-top:5px}
 
-/* NCR & INSPECTION HISTORY */
+/* NCR & INSPECTION */
 .ncr{background:var(--surface);border-radius:10px;padding:9px;margin-bottom:7px;border:1.5px solid var(--border-2);border-right-width:5px}
 .ncr.c{border-right-color:var(--danger)}
 .ncr.m{border-right-color:var(--accent)}
@@ -279,6 +279,11 @@ main.active{display:block}
 .sync-info .ok{color:var(--ok);font-weight:900}
 .sync-info .bad{color:var(--danger);font-weight:900}
 
+/* LIVE REPORT */
+.live-badge{display:inline-flex;align-items:center;gap:4px;background:#ECFDF5;color:#065F46;padding:2px 8px;border-radius:10px;font-size:9px;font-weight:900;border:1px solid #A7F3D0}
+.live-dot{width:6px;height:6px;border-radius:50%;background:#10B981;animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(1.2)}}
+
 @media (max-width:400px){
   html{font-size:12px}
   .brand-text h1{max-width:85px}
@@ -308,7 +313,7 @@ main.active{display:block}
     <div style="font-size:10px;color:#94A3B8;text-align:center;margin-top:12px;font-weight:700;line-height:1.7">
       🔐 این دستگاه شناسه یکتا دریافت می‌کند<br>
       📱 چند کاربر می‌توانند همزمان استفاده کنند<br>
-      ☁️ داده‌ها به سرور مرکزی همگام می‌شوند
+      ☁️ داده‌ها به‌صورت خودکار به سرور ارسال می‌شوند
     </div>
   </div>
 </div>
@@ -374,6 +379,11 @@ main.active{display:block}
     </div>
   </section>
 
+  <!-- LIVE REPORT -->
+  <section id="sec-live_report" class="section">
+    <div id="liveReportContent"></div>
+  </section>
+
   <!-- TASKS -->
   <section id="sec-tasks" class="section">
     <div class="kpis">
@@ -410,7 +420,7 @@ main.active{display:block}
     </div>
   </section>
 
-  <!-- INSPECTION (NEW INSPECTION - for QC and Supervisor) -->
+  <!-- INSPECTION (NEW) -->
   <section id="sec-inspection" class="section">
     <div class="card">
       <div class="card-head"><div class="card-title">🔍 بازرسی جدید</div></div>
@@ -474,7 +484,7 @@ main.active{display:block}
     </div>
   </section>
 
-  <!-- INSPECTIONS HISTORY (for Manager) -->
+  <!-- INSPECTIONS HISTORY -->
   <section id="sec-inspections_history" class="section">
     <div class="card">
       <div class="card-head">
@@ -538,7 +548,7 @@ main.active{display:block}
     <div id="reportsContent"></div>
   </section>
 
-  <!-- TEAM (Devices) -->
+  <!-- TEAM -->
   <section id="sec-team" class="section">
     <div class="card">
       <div class="card-head"><div class="card-title">👥 دستگاه‌های فعال</div></div>
@@ -603,7 +613,7 @@ main.active{display:block}
 'use strict';
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱: سمت‌های شغلی — بدون نام شخصی
+   بخش ۱: سمت‌های شغلی
    ═══════════════════════════════════════════════════════════ */
 const ROLES = {
   services_staff: {
@@ -639,7 +649,7 @@ const ROLES = {
     shortLabel: "مدیر",
     icon: "👔",
     desc: "راهبری، تصویب، تحلیل KPI و نظارت بر همه دستگاه‌ها",
-    pages: ["dashboard","reports","tasks","inspections_history","ncr","attendance","team","buildings","manual","settings"]
+    pages: ["dashboard","live_report","reports","tasks","inspections_history","ncr","attendance","team","buildings","manual","settings"]
   }
 };
 
@@ -648,6 +658,7 @@ const ROLES = {
    ═══════════════════════════════════════════════════════════ */
 const NAV_ITEMS = {
   dashboard:["🏠","داشبورد"],
+  live_report:["⚡","گزارش لحظه‌ای"],
   reports:["📊","گزارش"],
   tasks:["📋","وظایف"],
   inspection:["🔍","بازرسی"],
@@ -659,10 +670,10 @@ const NAV_ITEMS = {
   manual:["📖","شرح وظایف"],
   settings:["⚙️","تنظیمات"]
 };
-const NAV_ORDER = ["dashboard","reports","tasks","inspection","inspections_history","ncr","attendance","team","buildings","manual","settings"];
+const NAV_ORDER = ["dashboard","live_report","reports","tasks","inspection","inspections_history","ncr","attendance","team","buildings","manual","settings"];
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۳: SLA و ماتریس اولویت
+   بخش ۳: SLA و اولویت
    ═══════════════════════════════════════════════════════════ */
 const SLA_TARGETS = {
   Critical: { response_minutes: 15, resolution_hours: 2 },
@@ -755,7 +766,7 @@ const MANUALS = {
 ✓ رعایت اصول ایمنی فردی
 ✓ گزارش فوری خرابی‌ها به مسئول
 ✓ ثبت دقیق زمان شروع و پایان هر وظیفه
-✓ پایان شیفت حتماً دکمه 🔄 را بزنید`,
+✓ داده‌ها به‌صورت خودکار به سرور ارسال می‌شوند`,
 
 "نیروی تشریفات":`📌 نیروی تشریفات — شرح وظایف روزانه
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -797,7 +808,7 @@ const MANUALS = {
 ✓ دستکش و ماسک هنگام سرو
 ✓ رعایت اصول بهداشت فردی
 ✓ گزارش فوری هرگونه نقص
-✓ پایان شیفت حتماً دکمه 🔄 را بزنید`,
+✓ داده‌ها به‌صورت خودکار به سرور ارسال می‌شوند`,
 
 "نیروی کنترل کیفی":`📌 نیروی کنترل کیفی — شرح وظایف روزانه
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -856,7 +867,8 @@ const MANUALS = {
 🚨 اختلاط مواد شیمیایی خطرناک
 
 ■ نکته مهم:
-✓ پس از هر بازرسی، دکمه 🔄 را بزنید تا داده به سرور ارسال شود`,
+✓ پس از هر بازرسی، داده‌ها به‌صورت خودکار به سرور ارسال می‌شوند
+✓ نیازی به زدن دکمه همگام‌سازی نیست`,
 
 "مسئول تشریفات":`📌 مسئول تشریفات — شرح وظایف روزانه
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -898,8 +910,7 @@ const MANUALS = {
 ✓ حداقل ۵۰٪ زمان صرف نظارت میدانی
 ✓ پاسخ فوری به Spill و موارد بحرانی
 ✓ ارتباط مستمر با نیروی کنترل کیفی
-✓ ثبت دقیق همه وظایف در سامانه
-✓ پایان شیفت دکمه 🔄 را بزنید`,
+✓ ثبت دقیق همه وظایف در سامانه`,
 
 "مدیر پشتیبانی":`📌 مدیر پشتیبانی — شرح وظایف راهبردی
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
@@ -908,7 +919,7 @@ const MANUALS = {
 ■ زیرمجموعه: مسئول تشریفات، نیروی کنترل کیفی، نیروی خدمات، نیروی تشریفات
 
 ■ وظایف راهبردی روزانه:
-🔹 08:30-09:00 — بررسی داشبورد مدیریتی
+🔹 08:30-09:00 — بررسی گزارش لحظه‌ای
 🔹 09:00-09:30 — بررسی گزارش عملکرد روز قبل
 🔹 09:30-10:15 — جلسه با مسئول تشریفات
 🔹 10:15-11:15 — بررسی KPI ماهانه سازمان
@@ -928,19 +939,21 @@ const MANUALS = {
 • Restroom Check ≥ 98٪
 • Shift Handover = 100٪
 
-■ وظایف ویژه مدیر پشتیبانی:
-✓ نظارت بر همگام‌سازی همه دستگاه‌ها
-✓ مشاهده سابقه بازرسی‌ها (منو → سابقه بازرسی)
-✓ تأیید نهایی NCRهای بحرانی
-✓ تحلیل روندهای تکرارشونده
-✓ تصویب اقدامات اصلاحی راهبردی
-✓ گزارش‌گیری از همه ساختمان‌ها
+■ قابلیت‌های ویژه مدیر پشتیبانی:
+✓ گزارش لحظه‌ای (⚡ منوی اصلی)
+  • نمایش زنده همه فعالیت‌های همه سمتها
+  • بروزرسانی خودکار هر ۱۰ ثانیه
+  • ۴ تب: وظایف / بازرسی / NCR / حضور
+  • آمار پیشرفت به تفکیک سمت
+✓ سابقه کامل بازرسی‌ها
+✓ مشاهده همه NCRها و تأیید نهایی
+✓ نظارت بر دستگاه‌های فعال
+✓ گزارش‌های KPI تجمیعی
 
 ■ گردش کار مشاهده داده‌ها:
-۱. کاربران (خدمات، تشریفات، کنترل کیفی) کار خود را ثبت می‌کنند
-۲. آن‌ها دکمه 🔄 را می‌زنند تا داده به سرور برود
-۳. شما دکمه 🔄 را بزنید تا داده از سرور دریافت شود
-۴. به بخش «گزارش» یا «سابقه بازرسی» بروید`
+۱. کاربران کار خود را ثبت می‌کنند
+۲. داده‌ها به‌صورت خودکار (۲ ثانیه بعد) به سرور ارسال می‌شوند
+۳. شما در «گزارش لحظه‌ای» آن‌ها را می‌بینید (≤ ۱۲ ثانیه تأخیر)`
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -1058,7 +1071,7 @@ const TASKS_BY_ROLE = {
     ["ثبت گزارش روزانه","گزارش‌دهی","17:45","18:00"]
   ],
   support_manager: [
-    ["بررسی داشبورد مدیریتی","داشبورد","08:30","09:00"],
+    ["بررسی گزارش لحظه‌ای","داشبورد","08:30","09:00"],
     ["بررسی گزارش عملکرد روز قبل","بررسی گزارش","09:00","09:30"],
     ["جلسه با مسئول تشریفات","جلسه هماهنگی","09:30","10:15"],
     ["بررسی KPI ماهانه سازمان","KPI","10:15","11:15"],
@@ -1332,7 +1345,6 @@ const LK = {
   pending: 'hamin_pending'
 };
 
-// آدرس سرور شما — به‌صورت پیش‌فرض تنظیم شده
 const DEFAULT_SYNC_URL = 'https://nezam-server-production.up.railway.app/api';
 
 let CU = null;
@@ -1342,6 +1354,13 @@ let T_FILTER = 'all', T_SEARCH = '';
 let NCRS = [], NCR_F = 'all';
 let CK = [], R = {}, BID = null, SK = null, START = null, TID = null;
 let MANUAL_TAB = null;
+
+let autoSyncTimer = null;
+let liveReportTimer = null;
+let liveReportTab = 'tasks';
+let liveReportData = null;
+let liveReportLastUpdate = null;
+let liveReportFetching = false;
 
 /* ═══════════════════════════════════════════════════════════
    بخش ۱۰: توابع کمکی
@@ -1406,7 +1425,6 @@ function init(){
   document.documentElement.setAttribute('data-theme', theme);
   updateThemeBtn();
   
-  // اگر آدرس پیش‌فرض تنظیم شده و کاربر تنظیم نکرده، اعمال شود
   if(DEFAULT_SYNC_URL && !localStorage.getItem(LK.syncUrl)){
     localStorage.setItem(LK.syncUrl, DEFAULT_SYNC_URL);
   }
@@ -1445,6 +1463,7 @@ function doLogin(roleKey){
 
 function logout(){
   if(!confirm('خروج از سیستم؟ داده‌های محلی حفظ می‌شوند.')) return;
+  stopLiveReportPolling();
   localStorage.removeItem(LK.auth);
   location.reload();
 }
@@ -1463,6 +1482,15 @@ function enterApp(){
   buildNav();
   navigate('dashboard');
   updateSyncBanner();
+  
+  // همگام‌سازی اولیه برای QC و مدیر
+  if (CU.role === 'qc_staff' || CU.role === 'support_manager') {
+    setTimeout(() => {
+      if (localStorage.getItem(LK.syncUrl)) {
+        autoSync().catch(e => console.log('initial sync:', e));
+      }
+    }, 1500);
+  }
 }
 
 function updateThemeBtn(){
@@ -1504,7 +1532,7 @@ function openMenu(){
     }).join('') +
     '</div>' +
     '<div style="text-align:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:10px;color:var(--text-3);font-weight:700">' +
-    'هامین — نسخه ۵.۱<br>هوشمندسازی امور اجرایی و مدیریت یکپارچه نگهداشت' +
+    'هامین — نسخه ۵.۲<br>هوشمندسازی امور اجرایی و مدیریت یکپارچه نگهداشت' +
     '</div>';
   showModal(html);
 }
@@ -1512,6 +1540,9 @@ function openMenu(){
 function navigate(page){
   const pages = CU.pages || ['dashboard'];
   if(!pages.includes(page)){ toast('دسترسی غیرمجاز', 'err'); return; }
+  
+  if (page !== 'live_report') stopLiveReportPolling();
+  
   document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
   const sec = document.getElementById('sec-'+page);
   if(sec) sec.classList.add('active');
@@ -1521,6 +1552,7 @@ function navigate(page){
   if(page==='dashboard' || page==='tasks') loadTasks();
   if(page==='inspection') initInspection();
   if(page==='inspections_history') loadInspectionsHistory();
+  if(page==='live_report') loadLiveReport();
   if(page==='ncr') loadNCRs();
   if(page==='attendance') loadAttendance();
   if(page==='manual') loadManuals();
@@ -1745,7 +1777,7 @@ function renderWelcome(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۴: بازرسی (جدید)
+   بخش ۱۴: بازرسی
    ═══════════════════════════════════════════════════════════ */
 function initInspection(){
   const b = document.getElementById('selB');
@@ -1946,7 +1978,7 @@ function submitInsp(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۵: سابقه بازرسی‌ها (برای مدیر پشتیبانی)
+   بخش ۱۵: سابقه بازرسی‌ها
    ═══════════════════════════════════════════════════════════ */
 function loadInspectionsHistory(){
   renderInspectionsHistory();
@@ -1970,8 +2002,8 @@ function renderInspectionsHistory(){
       'هنوز بازرسی ثبت نشده<br>' +
       '<span style="font-size:10px;line-height:1.8;display:block;margin-top:6px">' +
       '۱. نیروی کنترل کیفی بازرسی کند<br>' +
-      '۲. او دکمه 🔄 را بزند<br>' +
-      '۳. سپس شما دکمه 🔄 را بزنید تا داده دریافت شود' +
+      '۲. داده‌ها به‌صورت خودکار به سرور ارسال می‌شوند<br>' +
+      '۳. در گزارش لحظه‌ای بلافاصله قابل مشاهده است' +
       '</span></div>';
     return;
   }
@@ -1993,7 +2025,262 @@ function renderInspectionsHistory(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۶: NCR
+   بخش ۱۶: گزارش لحظه‌ای
+   ═══════════════════════════════════════════════════════════ */
+function loadLiveReport() {
+  const url = localStorage.getItem(LK.syncUrl);
+  const contentEl = document.getElementById('liveReportContent');
+  if (!url) {
+    if (contentEl) {
+      contentEl.innerHTML = '<div class="empty"><span class="ic">⚠️</span>آدرس سرور تنظیم نشده<br>به تنظیمات بروید و آدرس را وارد کنید</div>';
+    }
+    return;
+  }
+  if (contentEl) {
+    contentEl.innerHTML = '<div class="empty"><span class="ic">⏳</span>در حال دریافت اطلاعات از سرور...</div>';
+  }
+  fetchLiveReport();
+  stopLiveReportPolling();
+  liveReportTimer = setInterval(fetchLiveReport, 10000);
+}
+
+function stopLiveReportPolling() {
+  if (liveReportTimer) {
+    clearInterval(liveReportTimer);
+    liveReportTimer = null;
+  }
+}
+
+async function fetchLiveReport() {
+  if (liveReportFetching) return;
+  const url = localStorage.getItem(LK.syncUrl);
+  if (!url) return;
+  liveReportFetching = true;
+  try {
+    const res = await fetch(url + '/data');
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    liveReportData = await res.json();
+    liveReportLastUpdate = new Date();
+    renderLiveReport();
+  } catch(e) {
+    const el = document.getElementById('liveReportContent');
+    if (el) {
+      el.innerHTML = '<div class="empty"><span class="ic">❌</span>خطا در دریافت داده از سرور<br>' + esc(e.message) + '<br><button class="btn orange sm" style="margin-top:10px" onclick="fetchLiveReport()">🔄 تلاش مجدد</button></div>';
+    }
+  } finally {
+    liveReportFetching = false;
+  }
+}
+
+function setLiveReportTab(tab) {
+  liveReportTab = tab;
+  renderLiveReport();
+}
+
+function renderLiveReport() {
+  const el = document.getElementById('liveReportContent');
+  if (!el) return;
+  if (!liveReportData) {
+    el.innerHTML = '<div class="empty"><span class="ic">⏳</span>در حال دریافت...</div>';
+    return;
+  }
+  
+  const d = liveReportData;
+  const tasks = d.tasks || [];
+  const ins = d.inspections || [];
+  const ncrs = d.ncrs || [];
+  const att = d.attendance || [];
+  
+  const todayStr = today();
+  const todayTasks = tasks.filter(t => {
+    if (t.date === todayStr) return true;
+    if ((t.scheduled_start||'').startsWith(todayStr)) return true;
+    return false;
+  });
+  const todayAtt = att.filter(a => a.date === todayStr);
+  const todayIns = ins.filter(i => (i.submitted_at||'').startsWith(todayStr));
+  
+  const activeDevices = new Set();
+  todayAtt.forEach(a => { if(a.device_id) activeDevices.add(a.device_id); });
+  todayTasks.forEach(t => { if(t.device_id) activeDevices.add(t.device_id); });
+  todayIns.forEach(i => { if(i.device_id) activeDevices.add(i.device_id); });
+  
+  const roleStats = {};
+  todayTasks.forEach(t => {
+    const r = t.role_label || t.role || 'نامشخص';
+    if (!roleStats[r]) roleStats[r] = {tasks:0, done:0, inProgress:0, pending:0};
+    roleStats[r].tasks++;
+    if (t.status === 'completed') roleStats[r].done++;
+    else if (t.status === 'in_progress') roleStats[r].inProgress++;
+    else roleStats[r].pending++;
+  });
+  
+  const secsAgo = liveReportLastUpdate ? Math.floor((new Date() - liveReportLastUpdate) / 1000) : 0;
+  
+  let html = '';
+  
+  html += '<div class="card" style="background:linear-gradient(135deg,#ECFDF5,#F0FDF4);border-color:#A7F3D0">' +
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">' +
+    '<div>' +
+    '<div style="font-size:14px;font-weight:900;color:#065F46">⚡ گزارش لحظه‌ای</div>' +
+    '<div style="font-size:10px;color:#166534;font-weight:700;margin-top:3px">' +
+    '<span class="live-badge"><span class="live-dot"></span>زنده</span> ' +
+    'آخرین بروزرسانی: ' + toFa(secsAgo) + ' ثانیه پیش<br>' +
+    '👥 ' + toFa(activeDevices.size) + ' کاربر فعال امروز' +
+    '</div>' +
+    '</div>' +
+    '<button class="btn green sm" onclick="fetchLiveReport()">🔄 بروزرسانی</button>' +
+    '</div>' +
+    '<div style="font-size:10px;color:#166534;font-weight:700;margin-top:6px">' +
+    '✨ بروزرسانی خودکار هر ۱۰ ثانیه — نیازی به اقدام دستی نیست' +
+    '</div>' +
+    '</div>';
+  
+  const summaryCards = [
+    {v: toFa(todayTasks.length), l: 'کل وظایف امروز', cls: ''},
+    {v: toFa(todayTasks.filter(t=>t.status==='completed').length), l: 'تکمیل‌شده', cls: 'ok'},
+    {v: toFa(todayTasks.filter(t=>t.status==='in_progress').length), l: 'در حال انجام', cls: 'warn'},
+    {v: toFa(todayTasks.filter(t=>t.status==='pending').length), l: 'در انتظار', cls: 'bad'},
+    {v: toFa(todayIns.length), l: 'بازرسی امروز', cls: ''},
+    {v: toFa(ncrs.filter(n=>n.status!=='closed').length), l: 'NCR باز', cls: 'bad'},
+    {v: toFa(todayAtt.length), l: 'ورود امروز', cls: ''},
+    {v: toFa(activeDevices.size), l: 'کاربر فعال', cls: 'ok'}
+  ];
+  html += '<div class="kpis">';
+  summaryCards.forEach(c => {
+    html += '<div class="kpi ' + c.cls + '" style="cursor:default"><div class="v">' + c.v + '</div><div class="l">' + c.l + '</div></div>';
+  });
+  html += '</div>';
+  
+  if (Object.keys(roleStats).length > 0) {
+    html += '<div class="card"><div class="card-head"><div class="card-title">👥 فعالیت امروز به تفکیک سمت</div></div>';
+    html += '<div class="tbl-wrap"><div class="tbl-scroll"><table class="tbl">';
+    html += '<thead><tr><th>سمت شغلی</th><th>کل</th><th>تکمیل</th><th>در حال</th><th>انتظار</th><th>پیشرفت</th></tr></thead><tbody>';
+    Object.keys(roleStats).forEach(role => {
+      const s = roleStats[role];
+      const pct = s.tasks > 0 ? Math.round(s.done / s.tasks * 100) : 0;
+      html += '<tr>' +
+        '<td class="nm">' + esc(role) + '</td>' +
+        '<td>' + toFa(s.tasks) + '</td>' +
+        '<td style="color:#27AE60;font-weight:800">' + toFa(s.done) + '</td>' +
+        '<td style="color:#FF7A00;font-weight:800">' + toFa(s.inProgress) + '</td>' +
+        '<td style="color:#8895A4;font-weight:800">' + toFa(s.pending) + '</td>' +
+        '<td><div style="background:#EEF3F7;height:6px;border-radius:3px;overflow:hidden;min-width:60px"><div style="background:linear-gradient(90deg,#10B981,#059669);height:100%;width:' + pct + '%"></div></div><span style="font-size:9px;font-weight:800;color:#065F46">' + toFa(pct) + '%</span></td>' +
+      '</tr>';
+    });
+    html += '</tbody></table></div></div></div>';
+  }
+  
+  html += '<div class="tabs">';
+  html += '<button class="tab ' + (liveReportTab==='tasks'?'on':'') + '" onclick="setLiveReportTab(\'tasks\')">📋 وظایف امروز (' + toFa(todayTasks.length) + ')</button>';
+  html += '<button class="tab ' + (liveReportTab==='inspections'?'on':'') + '" onclick="setLiveReportTab(\'inspections\')">🔍 بازرسی (' + toFa(ins.length) + ')</button>';
+  html += '<button class="tab ' + (liveReportTab==='ncrs'?'on':'') + '" onclick="setLiveReportTab(\'ncrs\')">⚠️ NCR (' + toFa(ncrs.length) + ')</button>';
+  html += '<button class="tab ' + (liveReportTab==='attendance'?'on':'') + '" onclick="setLiveReportTab(\'attendance\')">⏰ حضور امروز (' + toFa(todayAtt.length) + ')</button>';
+  html += '</div>';
+  
+  if (liveReportTab === 'tasks') html += renderLiveTasks(todayTasks);
+  else if (liveReportTab === 'inspections') html += renderLiveInspections(ins);
+  else if (liveReportTab === 'ncrs') html += renderLiveNCRs(ncrs);
+  else if (liveReportTab === 'attendance') html += renderLiveAttendance(todayAtt);
+  
+  el.innerHTML = html;
+}
+
+function renderLiveTasks(tasks) {
+  if (!tasks.length) return '<div class="card" style="text-align:center;color:#8895A4;padding:16px">✨ امروز هنوز وظیفه‌ای ثبت نشده</div>';
+  const sorted = tasks.slice().sort((a,b) => {
+    const order = {in_progress: 0, pending: 1, completed: 2};
+    return (order[a.status]||3) - (order[b.status]||3);
+  });
+  let html = '<div class="card"><div class="card-head"><div class="card-title">📋 همه وظایف امروز</div></div>';
+  html += '<div class="tbl-wrap"><div class="tbl-scroll"><table class="tbl">';
+  html += '<thead><tr><th>سمت</th><th>عنوان</th><th>گروه</th><th>شروع</th><th>پایان</th><th>وضعیت</th><th>مدت</th></tr></thead><tbody>';
+  sorted.forEach(t => {
+    const stL = t.status==='completed'?'✓':(t.status==='in_progress'?'⏳':'○');
+    const stC = t.status==='completed'?'done':(t.status==='in_progress'?'running':'pending');
+    let dur = '—';
+    if (t.started_at) dur = t.completed_at ? durText(t.started_at, t.completed_at) : durText(t.started_at, null);
+    html += '<tr>' +
+      '<td class="nm">' + esc(t.role_label||t.role||'—') + '</td>' +
+      '<td>' + esc(t.title||'') + '</td>' +
+      '<td>' + esc(t.group||'') + '</td>' +
+      '<td class="time">' + (t.scheduled_start?hhmmss(t.scheduled_start,false):'—') + '</td>' +
+      '<td class="time">' + (t.scheduled_end?hhmmss(t.scheduled_end,false):'—') + '</td>' +
+      '<td><span class="st '+stC+'">'+stL+'</span></td>' +
+      '<td class="dur">'+dur+'</td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div></div></div>';
+  return html;
+}
+
+function renderLiveInspections(ins) {
+  if (!ins.length) return '<div class="card" style="text-align:center;color:#8895A4;padding:16px">✨ هنوز بازرسی ثبت نشده</div>';
+  const sorted = ins.slice().sort((a,b) => new Date(b.submitted_at) - new Date(a.submitted_at));
+  let html = '<div class="card"><div class="card-head"><div class="card-title">🔍 همه بازرسی‌ها</div></div>';
+  sorted.slice(0, 50).forEach(x => {
+    const appaInfo = APPA_LEVELS[x.appa_level] || {};
+    const scoreCls = x.score >= 90 ? 'g' : (x.score >= 75 ? 'b' : (x.score >= 50 ? 'o' : 'r'));
+    const critCls = x.critical_count > 0 ? 'r' : 'g';
+    const borderCls = x.critical_count > 0 ? 'c' : (x.score < 75 ? 'm' : 'n');
+    html += '<div class="ncr '+borderCls+'">' +
+      '<span class="bdg '+scoreCls+'">امتیاز: '+toFa(x.score)+'</span>' +
+      '<span class="bdg '+critCls+'">'+(x.critical_count>0 ? '🚨 '+toFa(x.critical_count)+' بحرانی' : '✅ سالم')+'</span>' +
+      '<h5>'+esc(x.space_name||'—')+'</h5>' +
+      '<div class="meta">🏢 '+esc(x.building_name||'—')+' • 👤 '+esc(x.inspector_role||x.role_label||'—')+' • 📅 '+esc((x.submitted_at||'').substring(0,16))+'</div>' +
+      '<div class="desc">APPA Level '+toFa(x.appa_level||'?')+' — '+(appaInfo.fa||'—')+'</div>' +
+      (x.findings ? '<div class="desc" style="margin-top:4px;font-style:italic">📝 '+esc(x.findings)+'</div>' : '') +
+    '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderLiveNCRs(ncrs) {
+  if (!ncrs.length) return '<div class="card" style="text-align:center;color:#8895A4;padding:16px">✨ هنوز NCR ثبت نشده</div>';
+  const sorted = ncrs.slice().sort((a,b) => new Date(b.created_at) - new Date(a.created_at));
+  let html = '<div class="card"><div class="card-head"><div class="card-title">⚠️ همه NCRها</div></div>';
+  sorted.slice(0, 50).forEach(n => {
+    const cl = n.severity==='Critical'?'c':(n.severity==='Major'?'m':'n');
+    const stB = n.severity==='Critical'?'r':(n.severity==='Major'?'o':'b');
+    const sevFa = n.severity==='Critical'?'بحرانی':(n.severity==='Major'?'عمده':'جزئی');
+    const statusFa = n.status==='open'?'باز':(n.status==='progress'?'در اقدام':(n.status==='pending'?'در انتظار تأیید':'بسته'));
+    const statusCls = n.status==='closed'?'g':'o';
+    html += '<div class="ncr '+cl+(n.status==='closed'?' closed':'')+'">' +
+      '<span class="bdg '+stB+'">'+sevFa+'</span>' +
+      '<span class="bdg '+statusCls+'">'+statusFa+'</span>' +
+      '<h5>'+esc(n.title||'')+'</h5>' +
+      '<div class="meta">🔖 '+esc(n.code||'—')+' • 🏢 '+esc(n.building_name||'—')+' • 👤 '+esc(n.role_label||'—')+' • 📅 '+esc((n.created_at||'').substring(0,16))+'</div>' +
+      '<div class="desc">'+esc(n.description||'')+'</div>' +
+      (n.corrective_action ? '<div class="desc" style="margin-top:4px;font-style:italic">✅ اقدام: '+esc(n.corrective_action)+'</div>' : '') +
+    '</div>';
+  });
+  html += '</div>';
+  return html;
+}
+
+function renderLiveAttendance(att) {
+  if (!att.length) return '<div class="card" style="text-align:center;color:#8895A4;padding:16px">✨ امروز هنوز ورودی ثبت نشده</div>';
+  const sorted = att.slice().sort((a,b) => new Date(b.check_in||0) - new Date(a.check_in||0));
+  let html = '<div class="card"><div class="card-head"><div class="card-title">⏰ حضور و غیاب امروز</div></div>';
+  html += '<div class="tbl-wrap"><div class="tbl-scroll"><table class="tbl">';
+  html += '<thead><tr><th>سمت</th><th>ورود</th><th>خروج</th><th>مدت</th><th>شناسه</th></tr></thead><tbody>';
+  sorted.forEach(a => {
+    const dur = a.check_in ? durText(a.check_in, a.check_out) : '—';
+    html += '<tr>' +
+      '<td class="nm">'+esc(a.role_label||a.role||'—')+'</td>' +
+      '<td class="time">'+(a.check_in?hhmmss(a.check_in,true):'—')+'</td>' +
+      '<td class="time">'+(a.check_out?hhmmss(a.check_out,true):'—')+'</td>' +
+      '<td class="dur">'+dur+'</td>' +
+      '<td style="font-family:monospace;direction:ltr;font-size:9px">'+esc((a.device_id||'').substring(0,10))+'…</td>' +
+    '</tr>';
+  });
+  html += '</tbody></table></div></div></div>';
+  return html;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۷: NCR
    ═══════════════════════════════════════════════════════════ */
 function loadNCRs(){
   NCRS = load(LK.ncrs) || [];
@@ -2121,7 +2408,7 @@ function verifyNcr(id){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۷: حضور و غیاب
+   بخش ۱۸: حضور و غیاب
    ═══════════════════════════════════════════════════════════ */
 function loadAttendance(){
   const ATT = load(LK.att) || [];
@@ -2190,7 +2477,7 @@ function checkOut(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۸: شرح وظایف
+   بخش ۱۹: شرح وظایف
    ═══════════════════════════════════════════════════════════ */
 function loadManuals(){
   const tabs = document.getElementById('manualTabs');
@@ -2206,7 +2493,7 @@ function showManual(k){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۹: گزارش KPI
+   بخش ۲۰: گزارش KPI
    ═══════════════════════════════════════════════════════════ */
 function calculateKPIs(){
   const tasks = ALL_TASKS;
@@ -2343,7 +2630,7 @@ function renderAppaGuide(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۲۰: دستگاه‌های فعال
+   بخش ۲۱: دستگاه‌های فعال
    ═══════════════════════════════════════════════════════════ */
 function loadTeam(){
   const el = document.getElementById('teamContent');
@@ -2410,7 +2697,7 @@ function loadTeam(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۲۱: ساختمان‌ها
+   بخش ۲۲: ساختمان‌ها
    ═══════════════════════════════════════════════════════════ */
 function loadBuildings(){
   const tb = document.getElementById('bldBody');
@@ -2419,7 +2706,7 @@ function loadBuildings(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۲۲: تنظیمات و همگام‌سازی
+   بخش ۲۳: تنظیمات و همگام‌سازی
    ═══════════════════════════════════════════════════════════ */
 function loadSettings(){
   const url = localStorage.getItem(LK.syncUrl) || '';
@@ -2437,13 +2724,11 @@ function loadSettings(){
   } else if(pending === 0){
     info.innerHTML = '<span class="ok">✅ همگام‌سازی شده</span><br>آخرین: '+ (last ? new Date(last).toLocaleString('fa-IR') : '—');
   } else {
-    info.innerHTML = '<span class="bad">🔴 '+toFa(pending)+' تغییر همگام‌نشده</span><br>دکمه همگام‌سازی را بزنید.';
+    info.innerHTML = '<span class="bad">🔴 '+toFa(pending)+' تغییر همگام‌نشده</span><br>همگام‌سازی خودکار در حال انجام است...';
   }
   
-  // نمایش وضعیت سرور
   fetchServerStats();
   
-  // اقدامات مدیریتی
   const adminEl = document.getElementById('adminActions');
   if(CU.role === 'support_manager'){
     adminEl.innerHTML = '<div class="btn-row">' +
@@ -2522,6 +2807,81 @@ function markPending(){
   updateSyncBanner();
   const btn = document.getElementById('syncBtn');
   if(btn) btn.classList.add('has-pending');
+  
+  if(autoSyncTimer) clearTimeout(autoSyncTimer);
+  autoSyncTimer = setTimeout(() => {
+    autoSync().catch(e => console.log('autoSync error:', e));
+  }, 2000);
+}
+
+async function autoSync() {
+  const url = localStorage.getItem(LK.syncUrl);
+  if (!url || !CU) return;
+  
+  const deviceId = getDeviceId();
+  const payload = {
+    device_id: deviceId,
+    role: CU.role,
+    role_label: CU.label,
+    timestamp: nowISO(),
+    data: {
+      tasks: getTasks(),
+      inspections: (load(LK.ins) || []).filter(x=>x.device_id===deviceId),
+      ncrs: (load(LK.ncrs) || []).filter(x=>x.device_id===deviceId),
+      attendance: (load(LK.att) || []).filter(x=>x.device_id===deviceId)
+    }
+  };
+  
+  try {
+    const res = await fetch(url + '/sync', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    
+    save(LK.pending, []);
+    localStorage.setItem(LK.lastSync, nowISO());
+    updateSyncBanner();
+    const btn = document.getElementById('syncBtn');
+    if(btn) btn.classList.remove('has-pending');
+    
+    if (CU.role === 'qc_staff' || CU.role === 'support_manager') {
+      try {
+        const dataRes = await fetch(url + '/data');
+        const aggregated = await dataRes.json();
+        if(Array.isArray(aggregated.inspections)){
+          const local = load(LK.ins) || [];
+          aggregated.inspections.forEach(x=>{
+            const idx = local.findIndex(l=>l.id===x.id);
+            if(idx >= 0) local[idx] = x;
+            else local.push(x);
+          });
+          save(LK.ins, local);
+        }
+        if(Array.isArray(aggregated.ncrs)){
+          const local = load(LK.ncrs) || [];
+          aggregated.ncrs.forEach(x=>{
+            const idx = local.findIndex(l=>l.id===x.id);
+            if(idx >= 0) local[idx] = x;
+            else local.push(x);
+          });
+          save(LK.ncrs, local);
+        }
+        if(Array.isArray(aggregated.attendance)){
+          const local = load(LK.att) || [];
+          aggregated.attendance.forEach(x=>{
+            const idx = local.findIndex(l=>l.device_id===x.device_id && l.date===x.date);
+            if(idx >= 0) local[idx] = x;
+            else local.push(x);
+          });
+          save(LK.att, local);
+        }
+      } catch(e) { console.log('autoFetch failed:', e); }
+    }
+  } catch(e) {
+    console.log('autoSync failed:', e);
+  }
 }
 
 function updateSyncBanner(){
@@ -2537,7 +2897,7 @@ function updateSyncBanner(){
   }
   if(pending > 0){
     banner.classList.add('active');
-    text.textContent = '🔴 ' + toFa(pending) + ' تغییر همگام‌نشده';
+    text.textContent = '🔴 ' + toFa(pending) + ' تغییر همگام‌نشده — به‌زودی ارسال می‌شود';
     return;
   }
   banner.classList.remove('active');
@@ -2581,9 +2941,7 @@ async function syncNow(){
     if(!dataRes.ok) throw new Error('Fetch failed: ' + dataRes.status);
     const aggregated = await dataRes.json();
     
-    // ادغام داده‌های تجمیعی برای مدیر و QC
     if(CU.role === 'support_manager' || CU.role === 'qc_staff'){
-      // ۱. بازرسی‌ها
       if(Array.isArray(aggregated.inspections)){
         const local = load(LK.ins) || [];
         aggregated.inspections.forEach(x=>{
@@ -2593,7 +2951,6 @@ async function syncNow(){
         });
         save(LK.ins, local);
       }
-      // ۲. NCRها
       if(Array.isArray(aggregated.ncrs)){
         const local = load(LK.ncrs) || [];
         aggregated.ncrs.forEach(x=>{
@@ -2603,7 +2960,6 @@ async function syncNow(){
         });
         save(LK.ncrs, local);
       }
-      // ۳. حضور و غیاب
       if(Array.isArray(aggregated.attendance)){
         const local = load(LK.att) || [];
         aggregated.attendance.forEach(x=>{
@@ -2638,7 +2994,7 @@ async function syncNow(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۲۳: شروع
+   بخش ۲۴: شروع
    ═══════════════════════════════════════════════════════════ */
 init();
 
