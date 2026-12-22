@@ -197,7 +197,7 @@ main.active{display:block}
 .score-box .info-row{font-size:10px;opacity:.9;font-weight:800;margin-top:7px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
 .score-box .appa-badge{display:inline-block;background:rgba(255,255,255,.25);padding:3px 9px;border-radius:12px;font-size:10px;font-weight:900;margin-top:5px}
 
-/* NCR */
+/* NCR & INSPECTION HISTORY */
 .ncr{background:var(--surface);border-radius:10px;padding:9px;margin-bottom:7px;border:1.5px solid var(--border-2);border-right-width:5px}
 .ncr.c{border-right-color:var(--danger)}
 .ncr.m{border-right-color:var(--accent)}
@@ -296,7 +296,7 @@ main.active{display:block}
 </head>
 <body>
 
-<!-- LOGIN SCREEN -->
+<!-- LOGIN -->
 <div class="login-screen" id="loginScreen">
   <div class="login-box">
     <div class="login-logo">ه</div>
@@ -410,7 +410,7 @@ main.active{display:block}
     </div>
   </section>
 
-  <!-- INSPECTION -->
+  <!-- INSPECTION (NEW INSPECTION - for QC and Supervisor) -->
   <section id="sec-inspection" class="section">
     <div class="card">
       <div class="card-head"><div class="card-title">🔍 بازرسی جدید</div></div>
@@ -474,6 +474,23 @@ main.active{display:block}
     </div>
   </section>
 
+  <!-- INSPECTIONS HISTORY (for Manager) -->
+  <section id="sec-inspections_history" class="section">
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title">📋 سابقه بازرسی‌ها</div>
+        <button class="btn orange sm" onclick="syncNow()">🔄 بروزرسانی</button>
+      </div>
+      <p style="font-size:11px;color:var(--text-2);line-height:1.6;margin-bottom:8px">
+        همه بازرسی‌های انجام‌شده توسط نیروی کنترل کیفی (پس از همگام‌سازی)
+      </p>
+      <div class="fg" style="margin-bottom:6px">
+        <input id="inspSearch" placeholder="🔍 جستجو بر اساس فضا، ساختمان یا سمت..." oninput="renderInspectionsHistory()">
+      </div>
+      <div id="inspHistoryList"></div>
+    </div>
+  </section>
+
   <!-- NCR -->
   <section id="sec-ncr" class="section">
     <div class="card">
@@ -521,7 +538,7 @@ main.active{display:block}
     <div id="reportsContent"></div>
   </section>
 
-  <!-- TEAM -->
+  <!-- TEAM (Devices) -->
   <section id="sec-team" class="section">
     <div class="card">
       <div class="card-head"><div class="card-title">👥 دستگاه‌های فعال</div></div>
@@ -548,11 +565,12 @@ main.active{display:block}
     <div class="card">
       <div class="card-head"><div class="card-title">⚙️ تنظیمات همگام‌سازی</div></div>
       <div class="sync-info" id="syncInfo"></div>
-      <div class="fg">
+      <div class="sync-info" id="serverStats" style="margin-top:6px">⏳ در حال بررسی سرور...</div>
+      <div class="fg" style="margin-top:10px">
         <label>آدرس سرور (API URL)</label>
         <input id="syncUrl" placeholder="https://your-server.up.railway.app/api" dir="ltr" style="font-family:monospace;font-size:11px">
         <div style="font-size:10px;color:var(--text-3);font-weight:700;margin-top:4px;line-height:1.6">
-          💡 این آدرس را از مدیر پشتیبانی بگیرید. اگر سرور تنظیم نشده باشد، داده‌ها فقط روی همین گوشی ذخیره می‌شوند و به اشتراک گذاشته نمی‌شوند.
+          💡 معمولاً از پیش تنظیم شده است. اگر تغییر داده‌اید، دکمه ذخیره را بزنید.
         </div>
       </div>
       <div class="btn-row">
@@ -585,7 +603,7 @@ main.active{display:block}
 'use strict';
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱: سمت‌های شغلی
+   بخش ۱: سمت‌های شغلی — بدون نام شخصی
    ═══════════════════════════════════════════════════════════ */
 const ROLES = {
   services_staff: {
@@ -607,43 +625,44 @@ const ROLES = {
     shortLabel: "کنترل کیفی",
     icon: "🔍",
     desc: "بازرسی میدانی، ثبت امتیاز و پیگیری عدم انطباق",
-    pages: ["dashboard","inspection","ncr","reports","attendance","buildings","manual","settings"]
+    pages: ["dashboard","reports","inspection","ncr","attendance","buildings","manual","settings"]
   },
   supervisor: {
     label: "مسئول تشریفات",
     shortLabel: "مسئول",
     icon: "🎯",
     desc: "نظارت بر پرسنل، کنترل کیفیت و برنامه‌ریزی شیفت",
-    pages: ["dashboard","tasks","inspection","ncr","reports","attendance","buildings","manual","settings"]
+    pages: ["dashboard","reports","tasks","inspection","ncr","attendance","buildings","manual","settings"]
   },
   support_manager: {
     label: "مدیر پشتیبانی",
     shortLabel: "مدیر",
     icon: "👔",
-    desc: "راهبری، تصویب، تحلیل KPI و همگام‌سازی کلیه دستگاه‌ها",
-    pages: ["dashboard","reports","ncr","team","tasks","inspection","attendance","buildings","manual","settings"]
+    desc: "راهبری، تصویب، تحلیل KPI و نظارت بر همه دستگاه‌ها",
+    pages: ["dashboard","reports","tasks","inspections_history","ncr","attendance","team","buildings","manual","settings"]
   }
 };
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۲: متادیتای ناوبری
+   بخش ۲: ناوبری
    ═══════════════════════════════════════════════════════════ */
 const NAV_ITEMS = {
   dashboard:["🏠","داشبورد"],
+  reports:["📊","گزارش"],
   tasks:["📋","وظایف"],
   inspection:["🔍","بازرسی"],
+  inspections_history:["📋","سابقه بازرسی"],
   ncr:["⚠️","عدم انطباق"],
   attendance:["⏰","ورود/خروج"],
-  manual:["📖","شرح وظایف"],
-  reports:["📊","گزارش"],
   team:["👥","دستگاه‌ها"],
   buildings:["🏢","ساختمان"],
+  manual:["📖","شرح وظایف"],
   settings:["⚙️","تنظیمات"]
 };
-const NAV_ORDER = ["dashboard","tasks","inspection","ncr","attendance","reports","team","buildings","manual","settings"];
+const NAV_ORDER = ["dashboard","reports","tasks","inspection","inspections_history","ncr","attendance","team","buildings","manual","settings"];
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۳: SLA و اولویت
+   بخش ۳: SLA و ماتریس اولویت
    ═══════════════════════════════════════════════════════════ */
 const SLA_TARGETS = {
   Critical: { response_minutes: 15, resolution_hours: 2 },
@@ -662,56 +681,16 @@ function determinePriority(impact, urgency) {
    بخش ۴: APPA (۵ سطح)
    ═══════════════════════════════════════════════════════════ */
 const APPA_LEVELS = {
-  "1": {
-    name: "Orderly Spotlessness", fa: "تمیزی و نظم کامل", range: "90-100",
-    criteria: [
-      "کف و قرنیز براق و بدون تجمع آلودگی در گوشه‌ها",
-      "سطوح عمودی و افقی تازه‌تمیز و بدون لکه",
-      "چراغ‌ها سالم، تمیز و بدون گرد",
-      "سرویس‌ها براق و بی‌بو",
-      "سطل‌ها فقط زباله روزانه دارند و تمیز هستند"
-    ]
-  },
-  "2": {
-    name: "Ordinary Tidiness", fa: "نظم معمولی", range: "75-89",
-    criteria: [
-      "کف تمیز اما ممکن است تا دو روز گرد و لکه داشته باشد",
-      "سطوح در نگاه دقیق لکه‌های جزئی دارند",
-      "چراغ‌ها تمیز اما ممکن است گرد جزئی داشته باشند",
-      "سرویس‌ها تمیز با بوی خیلی جزئی",
-      "سطل‌ها تمیز اما ممکن است زباله دیروز را داشته باشند"
-    ]
-  },
-  "3": {
-    name: "Casual Inattention", fa: "بی‌توجهی گاه‌به‌گاه", range: "60-74",
-    criteria: [
-      "کف جارو شده اما گرد در گوشه‌ها قابل مشاهده است",
-      "سطوح لکه‌های واضح دارند",
-      "برخی چراغ‌ها ممکن است گرد داشته باشند",
-      "سرویس‌ها بوی جزئی دارند",
-      "سطل‌ها ممکن است تا نیمه پر باشند"
-    ]
-  },
-  "4": {
-    name: "Moderate Dinginess", fa: "کثیفی متوسط", range: "40-59",
-    criteria: [
-      "کف کدر و لکه‌دار",
-      "تجمع قابل توجه آلودگی در گوشه‌ها",
-      "کمتر از ۵٪ چراغ‌ها سوخته یا کثیف",
-      "سرویس‌ها بوی نامطبوع دارند",
-      "سطل‌ها ممکن است سرریز کرده باشند"
-    ]
-  },
-  "5": {
-    name: "Unkempt Neglect", fa: "بی‌توجهی و رهاسازی", range: "0-39",
-    criteria: [
-      "عدم نظافت کامل؛ کف کثیف و لکه‌دار",
-      "تجمع زباله در گوشه‌ها",
-      "بیش از ۱۰٪ چراغ‌ها سوخته",
-      "سرویس‌ها بسیار کثیف و بوی شدید",
-      "سطل‌ها سرریز شده و زباله در محیط پخش است"
-    ]
-  }
+  "1": { name:"Orderly Spotlessness", fa:"تمیزی و نظم کامل", range:"90-100",
+    criteria:["کف و قرنیز براق و بدون تجمع آلودگی","سطوح تازه‌تمیز و بدون لکه","چراغ‌ها سالم و تمیز","سرویس‌ها براق و بی‌بو","سطل‌ها فقط زباله روزانه دارند"] },
+  "2": { name:"Ordinary Tidiness", fa:"نظم معمولی", range:"75-89",
+    criteria:["کف تمیز با گرد جزئی","سطوح لکه‌های جزئی دارند","چراغ‌ها تمیز با گرد جزئی","سرویس‌ها با بوی خیلی جزئی","سطل‌ها با زباله دیروز"] },
+  "3": { name:"Casual Inattention", fa:"بی‌توجهی گاه‌به‌گاه", range:"60-74",
+    criteria:["کف جارو شده با گرد در گوشه‌ها","سطوح لکه‌های واضح","برخی چراغ‌ها گرد دارند","سرویس‌ها بوی جزئی","سطل‌ها تا نیمه پر"] },
+  "4": { name:"Moderate Dinginess", fa:"کثیفی متوسط", range:"40-59",
+    criteria:["کف کدر و لکه‌دار","تجمع آلودگی در گوشه‌ها","کمتر از ۵٪ چراغ‌ها سوخته","سرویس‌ها بوی نامطبوع","سطل‌ها احتمالاً سرریز"] },
+  "5": { name:"Unkempt Neglect", fa:"بی‌توجهی و رهاسازی", range:"0-39",
+    criteria:["عدم نظافت کامل","تجمع زباله در گوشه‌ها","بیش از ۱۰٪ چراغ‌ها سوخته","سرویس‌ها بسیار کثیف","سطل‌ها سرریز"] }
 };
 
 function getAppaLevel(score) {
@@ -723,10 +702,10 @@ function getAppaLevel(score) {
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۵: شرح وظایف (MANUALS)
+   بخش ۵: شرح وظایف
    ═══════════════════════════════════════════════════════════ */
 const MANUALS = {
-"نیروی خدمات": `📌 نیروی خدمات — شرح وظایف روزانه
+"نیروی خدمات":`📌 نیروی خدمات — شرح وظایف روزانه
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ■ گزارش به: مسئول تشریفات
@@ -775,9 +754,10 @@ const MANUALS = {
 ✓ استفاده از علائم هشدار کف خیس
 ✓ رعایت اصول ایمنی فردی
 ✓ گزارش فوری خرابی‌ها به مسئول
-✓ ثبت دقیق زمان شروع و پایان هر وظیفه`,
+✓ ثبت دقیق زمان شروع و پایان هر وظیفه
+✓ پایان شیفت حتماً دکمه 🔄 را بزنید`,
 
-"نیروی تشریفات": `📌 نیروی تشریفات — شرح وظایف روزانه
+"نیروی تشریفات":`📌 نیروی تشریفات — شرح وظایف روزانه
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ■ گزارش به: مسئول تشریفات
@@ -817,9 +797,9 @@ const MANUALS = {
 ✓ دستکش و ماسک هنگام سرو
 ✓ رعایت اصول بهداشت فردی
 ✓ گزارش فوری هرگونه نقص
-✓ ثبت دقیق زمان شروع و پایان`,
+✓ پایان شیفت حتماً دکمه 🔄 را بزنید`,
 
-"نیروی کنترل کیفی": `📌 نیروی کنترل کیفی — شرح وظایف روزانه
+"نیروی کنترل کیفی":`📌 نیروی کنترل کیفی — شرح وظایف روزانه
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ■ استقلال کامل از تیم اجرایی
@@ -873,9 +853,12 @@ const MANUALS = {
 🚨 آلودگی لابی/VIP
 🚨 آلودگی رستوران
 🚨 وجود حشره
-🚨 اختلاط مواد شیمیایی خطرناک`,
+🚨 اختلاط مواد شیمیایی خطرناک
 
-"مسئول تشریفات": `📌 مسئول تشریفات — شرح وظایف روزانه
+■ نکته مهم:
+✓ پس از هر بازرسی، دکمه 🔄 را بزنید تا داده به سرور ارسال شود`,
+
+"مسئول تشریفات":`📌 مسئول تشریفات — شرح وظایف روزانه
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ■ گزارش به: مدیر پشتیبانی
@@ -915,9 +898,10 @@ const MANUALS = {
 ✓ حداقل ۵۰٪ زمان صرف نظارت میدانی
 ✓ پاسخ فوری به Spill و موارد بحرانی
 ✓ ارتباط مستمر با نیروی کنترل کیفی
-✓ ثبت دقیق همه وظایف در سامانه`,
+✓ ثبت دقیق همه وظایف در سامانه
+✓ پایان شیفت دکمه 🔄 را بزنید`,
 
-"مدیر پشتیبانی": `📌 مدیر پشتیبانی — شرح وظایف راهبردی
+"مدیر پشتیبانی":`📌 مدیر پشتیبانی — شرح وظایف راهبردی
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
 ■ گزارش به: مدیرعامل
@@ -946,10 +930,17 @@ const MANUALS = {
 
 ■ وظایف ویژه مدیر پشتیبانی:
 ✓ نظارت بر همگام‌سازی همه دستگاه‌ها
+✓ مشاهده سابقه بازرسی‌ها (منو → سابقه بازرسی)
 ✓ تأیید نهایی NCRهای بحرانی
 ✓ تحلیل روندهای تکرارشونده
 ✓ تصویب اقدامات اصلاحی راهبردی
-✓ گزارش‌گیری از همه ساختمان‌ها`
+✓ گزارش‌گیری از همه ساختمان‌ها
+
+■ گردش کار مشاهده داده‌ها:
+۱. کاربران (خدمات، تشریفات، کنترل کیفی) کار خود را ثبت می‌کنند
+۲. آن‌ها دکمه 🔄 را می‌زنند تا داده به سرور برود
+۳. شما دکمه 🔄 را بزنید تا داده از سرور دریافت شود
+۴. به بخش «گزارش» یا «سابقه بازرسی» بروید`
 };
 
 /* ═══════════════════════════════════════════════════════════
@@ -1326,7 +1317,7 @@ const SPACES = {
 };
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۹: وضعیت
+   بخش ۹: وضعیت و تنظیمات
    ═══════════════════════════════════════════════════════════ */
 const LK = {
   auth: 'hamin_auth',
@@ -1341,9 +1332,8 @@ const LK = {
   pending: 'hamin_pending'
 };
 
-// ⚠️ آدرس سرور خود را اینجا قرار دهید (اختیاری)
-// اگر این مقدار پر باشد، همه کاربران بدون تنظیم دستی به سرور وصل می‌شوند
-const DEFAULT_SYNC_URL = '';
+// آدرس سرور شما — به‌صورت پیش‌فرض تنظیم شده
+const DEFAULT_SYNC_URL = 'https://nezam-server-production.up.railway.app/api';
 
 let CU = null;
 let ALL_TASKS = [];
@@ -1514,7 +1504,7 @@ function openMenu(){
     }).join('') +
     '</div>' +
     '<div style="text-align:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:10px;color:var(--text-3);font-weight:700">' +
-    'هامین — نسخه ۵.۰' +
+    'هامین — نسخه ۵.۱<br>هوشمندسازی امور اجرایی و مدیریت یکپارچه نگهداشت' +
     '</div>';
   showModal(html);
 }
@@ -1530,6 +1520,7 @@ function navigate(page){
   
   if(page==='dashboard' || page==='tasks') loadTasks();
   if(page==='inspection') initInspection();
+  if(page==='inspections_history') loadInspectionsHistory();
   if(page==='ncr') loadNCRs();
   if(page==='attendance') loadAttendance();
   if(page==='manual') loadManuals();
@@ -1754,7 +1745,7 @@ function renderWelcome(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۴: بازرسی
+   بخش ۱۴: بازرسی (جدید)
    ═══════════════════════════════════════════════════════════ */
 function initInspection(){
   const b = document.getElementById('selB');
@@ -1955,7 +1946,54 @@ function submitInsp(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۵: NCR
+   بخش ۱۵: سابقه بازرسی‌ها (برای مدیر پشتیبانی)
+   ═══════════════════════════════════════════════════════════ */
+function loadInspectionsHistory(){
+  renderInspectionsHistory();
+}
+
+function renderInspectionsHistory(){
+  const q = (document.getElementById('inspSearch').value||'').trim().toLowerCase();
+  const ins = (load(LK.ins) || []).slice().reverse();
+  let filtered = ins;
+  if(q) filtered = ins.filter(x =>
+    (x.space_name||'').toLowerCase().includes(q) ||
+    (x.building_name||'').toLowerCase().includes(q) ||
+    (x.inspector_role||'').toLowerCase().includes(q) ||
+    (x.findings||'').toLowerCase().includes(q)
+  );
+  
+  const el = document.getElementById('inspHistoryList');
+  if(!el) return;
+  if(!filtered.length){
+    el.innerHTML = '<div class="empty"><span class="ic">📋</span>' +
+      'هنوز بازرسی ثبت نشده<br>' +
+      '<span style="font-size:10px;line-height:1.8;display:block;margin-top:6px">' +
+      '۱. نیروی کنترل کیفی بازرسی کند<br>' +
+      '۲. او دکمه 🔄 را بزند<br>' +
+      '۳. سپس شما دکمه 🔄 را بزنید تا داده دریافت شود' +
+      '</span></div>';
+    return;
+  }
+  
+  el.innerHTML = filtered.map(x => {
+    const appaInfo = APPA_LEVELS[x.appa_level] || {};
+    const scoreCls = x.score >= 90 ? 'g' : (x.score >= 75 ? 'b' : (x.score >= 50 ? 'o' : 'r'));
+    const critCls = x.critical_count > 0 ? 'r' : 'g';
+    const borderCls = x.critical_count > 0 ? 'c' : (x.score < 75 ? 'm' : 'n');
+    return '<div class="ncr '+borderCls+'">' +
+      '<span class="bdg '+scoreCls+'">امتیاز: '+toFa(x.score)+'</span>' +
+      '<span class="bdg '+critCls+'">'+(x.critical_count>0 ? '🚨 '+toFa(x.critical_count)+' بحرانی' : '✅ سالم')+'</span>' +
+      '<h5>'+esc(x.space_name||'—')+'</h5>' +
+      '<div class="meta">🏢 '+esc(x.building_name||'—')+' • 👤 '+esc(x.inspector_role||'—')+' • 📅 '+esc((x.submitted_at||'').substring(0,16))+'</div>' +
+      '<div class="desc">APPA Level '+toFa(x.appa_level||'?')+' — '+(appaInfo.fa||'—')+'</div>' +
+      (x.findings ? '<div class="desc" style="margin-top:4px;font-style:italic">📝 '+esc(x.findings)+'</div>' : '') +
+    '</div>';
+  }).join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۶: NCR
    ═══════════════════════════════════════════════════════════ */
 function loadNCRs(){
   NCRS = load(LK.ncrs) || [];
@@ -2083,7 +2121,7 @@ function verifyNcr(id){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۶: حضور و غیاب
+   بخش ۱۷: حضور و غیاب
    ═══════════════════════════════════════════════════════════ */
 function loadAttendance(){
   const ATT = load(LK.att) || [];
@@ -2152,7 +2190,7 @@ function checkOut(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۷: شرح وظایف
+   بخش ۱۸: شرح وظایف
    ═══════════════════════════════════════════════════════════ */
 function loadManuals(){
   const tabs = document.getElementById('manualTabs');
@@ -2168,7 +2206,7 @@ function showManual(k){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۸: گزارش KPI
+   بخش ۱۹: گزارش KPI
    ═══════════════════════════════════════════════════════════ */
 function calculateKPIs(){
   const tasks = ALL_TASKS;
@@ -2267,6 +2305,9 @@ function loadReports(){
     '<div class="k">امروز:</div><div class="v">'+toFa(k.todayIns)+'</div>'+
     '<div class="k">میانگین امتیاز:</div><div class="v">'+toFa(k.avgScore)+'</div>'+
     '<div class="k">دارای Critical:</div><div class="v" style="color:#DC2626">'+toFa(k.criticalIns)+'</div>'+
+    '</div>'+
+    '<div style="text-align:center;margin-top:8px">'+
+    '<button class="btn orange sm" onclick="navigate(\'inspections_history\')" style="display:'+(CU.pages.includes('inspections_history')?'inline-flex':'none')+'">📋 مشاهده سابقه بازرسی‌ها</button>'+
     '</div></div>'+
     
     '<div class="card"><div class="card-head"><div class="card-title">📖 راهنمای APPA Levels</div></div>'+
@@ -2302,17 +2343,18 @@ function renderAppaGuide(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۱۹: دستگاه‌های فعال
+   بخش ۲۰: دستگاه‌های فعال
    ═══════════════════════════════════════════════════════════ */
 function loadTeam(){
   const el = document.getElementById('teamContent');
+  if(!el) return;
   const devices = new Map();
   
   const tasks = load(LK.tasks) || {byDevice:{}};
   if(tasks.byDevice){
     Object.keys(tasks.byDevice).forEach(key=>{
       const [devId, role] = key.split('::');
-      if(!devices.has(devId)) devices.set(devId, {id: devId, role, tasks: 0, inspections: 0, ncrs: 0});
+      if(!devices.has(devId)) devices.set(devId, {id: devId, role, tasks: 0, inspections: 0, ncrs: 0, attendance: 0});
       devices.get(devId).tasks += tasks.byDevice[key].length;
     });
   }
@@ -2320,15 +2362,22 @@ function loadTeam(){
   const ins = load(LK.ins) || [];
   ins.forEach(i=>{
     if(!i.device_id) return;
-    if(!devices.has(i.device_id)) devices.set(i.device_id, {id: i.device_id, role: i.role, tasks: 0, inspections: 0, ncrs: 0});
+    if(!devices.has(i.device_id)) devices.set(i.device_id, {id: i.device_id, role: i.role, tasks: 0, inspections: 0, ncrs: 0, attendance: 0});
     devices.get(i.device_id).inspections++;
   });
   
   const ncrs = load(LK.ncrs) || [];
   ncrs.forEach(n=>{
     if(!n.device_id) return;
-    if(!devices.has(n.device_id)) devices.set(n.device_id, {id: n.device_id, role: n.role, tasks: 0, inspections: 0, ncrs: 0});
+    if(!devices.has(n.device_id)) devices.set(n.device_id, {id: n.device_id, role: n.role, tasks: 0, inspections: 0, ncrs: 0, attendance: 0});
     devices.get(n.device_id).ncrs++;
+  });
+  
+  const att = load(LK.att) || [];
+  att.forEach(a=>{
+    if(!a.device_id) return;
+    if(!devices.has(a.device_id)) devices.set(a.device_id, {id: a.device_id, role: a.role, tasks: 0, inspections: 0, ncrs: 0, attendance: 0});
+    devices.get(a.device_id).attendance++;
   });
   
   const list = Array.from(devices.values());
@@ -2348,7 +2397,7 @@ function loadTeam(){
     Object.keys(roleCounts).map(lbl=>'<div class="kpi" style="cursor:default"><div class="v">'+toFa(roleCounts[lbl])+'</div><div class="l">'+lbl+'</div></div>').join('')+
     '</div>'+
     '<div class="tbl-wrap"><div class="tbl-scroll"><table class="tbl">'+
-    '<thead><tr><th>#</th><th>شناسه</th><th>سمت</th><th>وظایف</th><th>بازرسی</th><th>NCR</th></tr></thead>'+
+    '<thead><tr><th>#</th><th>شناسه</th><th>سمت</th><th>وظایف</th><th>بازرسی</th><th>NCR</th><th>حضور</th></tr></thead>'+
     '<tbody>'+list.map((d,i)=>'<tr>'+
       '<td>'+(i+1)+'</td>'+
       '<td style="font-family:monospace;direction:ltr;font-size:9px">'+esc(d.id.substring(0,14))+'…</td>'+
@@ -2356,11 +2405,12 @@ function loadTeam(){
       '<td>'+toFa(d.tasks)+'</td>'+
       '<td>'+toFa(d.inspections)+'</td>'+
       '<td>'+toFa(d.ncrs)+'</td>'+
+      '<td>'+toFa(d.attendance)+'</td>'+
     '</tr>').join('')+'</tbody></table></div></div>';
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۲۰: ساختمان‌ها
+   بخش ۲۱: ساختمان‌ها
    ═══════════════════════════════════════════════════════════ */
 function loadBuildings(){
   const tb = document.getElementById('bldBody');
@@ -2369,7 +2419,7 @@ function loadBuildings(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۲۱: تنظیمات و همگام‌سازی
+   بخش ۲۲: تنظیمات و همگام‌سازی
    ═══════════════════════════════════════════════════════════ */
 function loadSettings(){
   const url = localStorage.getItem(LK.syncUrl) || '';
@@ -2383,12 +2433,15 @@ function loadSettings(){
   const pending = countPending();
   const info = document.getElementById('syncInfo');
   if(!url){
-    info.innerHTML = '<span class="bad">⚠️ سرور تنظیم نشده</span><br>داده‌ها فقط روی این دستگاه ذخیره می‌شوند. برای چندکاربره، آدرس سرور را از مدیر پشتیبانی بگیرید و وارد کنید.';
+    info.innerHTML = '<span class="bad">⚠️ سرور تنظیم نشده</span><br>داده‌ها فقط روی این دستگاه ذخیره می‌شوند.';
   } else if(pending === 0){
     info.innerHTML = '<span class="ok">✅ همگام‌سازی شده</span><br>آخرین: '+ (last ? new Date(last).toLocaleString('fa-IR') : '—');
   } else {
     info.innerHTML = '<span class="bad">🔴 '+toFa(pending)+' تغییر همگام‌نشده</span><br>دکمه همگام‌سازی را بزنید.';
   }
+  
+  // نمایش وضعیت سرور
+  fetchServerStats();
   
   // اقدامات مدیریتی
   const adminEl = document.getElementById('adminActions');
@@ -2400,6 +2453,29 @@ function loadSettings(){
       '<div style="font-size:10px;color:var(--text-3);font-weight:700;margin-top:6px;line-height:1.6">⚠️ پاک کردن داده‌های محلی فقط روی همین گوشی اثر دارد. داده‌های سرور دست‌نخورده می‌مانند.</div>';
   } else {
     adminEl.innerHTML = '';
+  }
+}
+
+async function fetchServerStats(){
+  const url = localStorage.getItem(LK.syncUrl);
+  const el = document.getElementById('serverStats');
+  if(!el) return;
+  if(!url){
+    el.innerHTML = '<span class="bad">⚠️ سرور تنظیم نشده</span>';
+    return;
+  }
+  el.innerHTML = '⏳ در حال دریافت اطلاعات سرور...';
+  try {
+    const res = await fetch(url + '/data');
+    if(!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    el.innerHTML = '<span class="ok">✅ اتصال به سرور موفق</span><br>' +
+      '📋 بازرسی: ' + toFa(data.inspections?.length||0) + ' • ' +
+      '⚠️ NCR: ' + toFa(data.ncrs?.length||0) + ' • ' +
+      '📋 وظایف: ' + toFa(data.tasks?.length||0) + ' • ' +
+      '⏰ حضور: ' + toFa(data.attendance?.length||0);
+  } catch(e) {
+    el.innerHTML = '<span class="bad">❌ خطا در اتصال: '+esc(e.message)+'</span>';
   }
 }
 
@@ -2507,6 +2583,7 @@ async function syncNow(){
     
     // ادغام داده‌های تجمیعی برای مدیر و QC
     if(CU.role === 'support_manager' || CU.role === 'qc_staff'){
+      // ۱. بازرسی‌ها
       if(Array.isArray(aggregated.inspections)){
         const local = load(LK.ins) || [];
         aggregated.inspections.forEach(x=>{
@@ -2516,6 +2593,7 @@ async function syncNow(){
         });
         save(LK.ins, local);
       }
+      // ۲. NCRها
       if(Array.isArray(aggregated.ncrs)){
         const local = load(LK.ncrs) || [];
         aggregated.ncrs.forEach(x=>{
@@ -2525,11 +2603,21 @@ async function syncNow(){
         });
         save(LK.ncrs, local);
       }
+      // ۳. حضور و غیاب
+      if(Array.isArray(aggregated.attendance)){
+        const local = load(LK.att) || [];
+        aggregated.attendance.forEach(x=>{
+          const idx = local.findIndex(l=>l.device_id===x.device_id && l.date===x.date);
+          if(idx >= 0) local[idx] = x;
+          else local.push(x);
+        });
+        save(LK.att, local);
+      }
     }
     
     localStorage.setItem(LK.lastSync, nowISO());
     save(LK.pending, []);
-    toast('✅ همگام‌سازی شد — سرور: '+toFa(aggregated.inspections?.length||0)+' بازرسی', 'ok');
+    toast('✅ همگام‌سازی شد — سرور: '+toFa(aggregated.inspections?.length||0)+' بازرسی، '+toFa(aggregated.ncrs?.length||0)+' NCR', 'ok');
     updateSyncBanner();
     
     const cur = document.querySelector('.section.active');
@@ -2540,6 +2628,7 @@ async function syncNow(){
       else if(id==='ncr') loadNCRs();
       else if(id==='reports') loadReports();
       else if(id==='team') loadTeam();
+      else if(id==='inspections_history') loadInspectionsHistory();
     }
   } catch(e) {
     toast('خطا: ' + e.message, 'err');
@@ -2549,7 +2638,7 @@ async function syncNow(){
 }
 
 /* ═══════════════════════════════════════════════════════════
-   بخش ۲۲: شروع
+   بخش ۲۳: شروع
    ═══════════════════════════════════════════════════════════ */
 init();
 
