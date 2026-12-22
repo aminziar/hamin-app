@@ -1,0 +1,13 @@
+{
+  "name": "هامین — هوشمندسازی امور اجرایی و مدیریت یکپارچه نگهداشت",
+  "short_name": "هامین",
+  "description": "سامانه چندکاربره مدیریت تشریفات، خدمات و کنترل کیفی",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "theme_color": "#FF7A00",
+  "background_color": "#0B3D2E",
+  "lang": "fa",
+  "dir": "rtl",
+  "scope": "./"
+}

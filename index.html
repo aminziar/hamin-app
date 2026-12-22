@@ -1,0 +1,2563 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#FF7A00">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>هامین — هوشمندسازی امور اجرایی و مدیریت یکپارچه نگهداشت</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%23FF7A00'/><text x='50' y='68' font-size='60' font-weight='900' text-anchor='middle' fill='white' font-family='Tahoma'>ه</text></svg>">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Vazirmatn',Tahoma,sans-serif;-webkit-tap-highlight-color:transparent}
+:root{
+  --brand:#0B3D2E;--brand-2:#16694F;--brand-3:#2E9B75;
+  --accent:#FF7A00;--accent-2:#E56600;--accent-3:#FF9B33;
+  --accent-glow:rgba(255,122,0,.28);--accent-soft:rgba(255,122,0,.10);--accent-50:#FFF4E5;
+  --danger:#D32F2F;--warn:#F59E0B;--ok:#27AE60;--info:#2563EB;
+  --bg:#F0F4F7;--surface:#FFF;--surface-2:#F8FAFB;
+  --border:#DBE4EC;--border-2:#EEF3F7;
+  --text:#1A2938;--text-2:#4A5B6B;--text-3:#8895A4;
+  --head-h:56px;--nav-h:64px;
+}
+[data-theme="dark"]{
+  --brand:#2e9368;--brand-2:#3eab7c;--brand-3:#51c191;
+  --accent:#FF8C22;--accent-2:#FF7A00;
+  --accent-glow:rgba(255,140,34,.3);--accent-soft:rgba(255,140,34,.15);--accent-50:#3D2A14;
+  --bg:#0F1720;--surface:#1A2531;--surface-2:#22303F;
+  --border:#2E3D4D;--border-2:#26333F;
+  --text:#E8EEF5;--text-2:#A9B8C8;--text-3:#6D7E8F;
+}
+html{font-size:14px}
+body{background:var(--bg);color:var(--text);direction:rtl;line-height:1.55;min-height:100vh;font-size:14px;overscroll-behavior-y:contain}
+button,input,select,textarea{font-family:inherit;font-size:inherit;color:inherit}
+button{cursor:pointer;border:none;background:none}
+.hidden{display:none!important}
+::-webkit-scrollbar{width:6px;height:6px}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+/* LOGIN */
+.login-screen{position:fixed;inset:0;background:linear-gradient(135deg,#0B3D2E,#16694F 45%,#FF7A00);display:flex;align-items:center;justify-content:center;padding:14px;z-index:5000;overflow-y:auto}
+.login-box{background:#fff;border-radius:16px;padding:26px 22px;width:100%;max-width:420px;box-shadow:0 20px 50px rgba(0,0,0,.35);margin:auto}
+.login-logo{width:72px;height:72px;margin:0 auto 14px;background:linear-gradient(135deg,#FF9B33,#FF7A00);color:#fff;border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:36px;font-weight:900;box-shadow:0 8px 24px rgba(255,122,0,.5)}
+.login-title{text-align:center;color:#0B3D2E;font-size:24px;font-weight:900;margin-bottom:6px;letter-spacing:1px}
+.login-sub{text-align:center;color:#64748B;font-size:11px;margin-bottom:20px;font-weight:700;line-height:1.6}
+.login-err{background:#FEF2F2;color:#DC2626;padding:10px 14px;border-radius:8px;font-size:12px;margin-bottom:10px;display:none;font-weight:800}
+.fg{margin-bottom:12px}
+label{display:block;font-size:12px;font-weight:800;color:var(--text-2);margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:13px;background:var(--surface);color:var(--text);transition:.15s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-glow)}
+textarea{min-height:70px;resize:vertical;line-height:1.6}
+.role-grid{display:grid;grid-template-columns:1fr;gap:8px;margin:14px 0}
+.role-btn{background:#FFF;border:2px solid #E2E8F0;border-radius:12px;padding:11px 13px;cursor:pointer;transition:.15s;display:flex;align-items:center;gap:11px;text-align:right;width:100%}
+.role-btn:hover{border-color:#FF7A00;background:#FFF4E5;transform:translateY(-1px);box-shadow:0 4px 12px rgba(255,122,0,.2)}
+.role-btn .ic{font-size:22px;flex-shrink:0}
+.role-btn .tx{flex:1;min-width:0}
+.role-btn .tt{font-size:13px;font-weight:900;color:#0B3D2E;margin-bottom:2px}
+.role-btn .sb{font-size:10px;color:#64748B;font-weight:700;line-height:1.4}
+
+/* HEADER */
+.app-header{position:sticky;top:0;z-index:50;background:linear-gradient(135deg,var(--brand) 0%,var(--brand-2) 60%,var(--accent-2) 130%);color:#fff;box-shadow:0 3px 14px var(--accent-glow);display:none}
+.app-header.active{display:block}
+.header-top{height:var(--head-h);padding:0 10px;display:flex;align-items:center;justify-content:space-between;gap:6px}
+.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand-logo{width:34px;height:34px;background:linear-gradient(135deg,var(--accent-3),var(--accent));border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:900;color:#fff;flex-shrink:0}
+.brand-text{min-width:0}
+.brand-text h1{font-size:14px;font-weight:900;white-space:nowrap;line-height:1.2;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.brand-text .sub{font-size:9px;opacity:.85;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:110px}
+.header-actions{display:flex;gap:4px;align-items:center;flex-shrink:0}
+.hbtn{width:34px;height:34px;border-radius:9px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;display:flex;align-items:center;justify-content:center;transition:.15s;position:relative}
+.hbtn:active{background:rgba(255,255,255,.3)}
+.hbtn .dot{position:absolute;top:5px;left:5px;width:8px;height:8px;border-radius:50%;background:#EF4444;border:1.5px solid #fff;display:none}
+.hbtn.has-pending .dot{display:block}
+
+/* SYNC BANNER */
+.sync-banner{background:var(--accent-50);border-bottom:1px solid var(--accent);padding:6px 10px;font-size:10px;font-weight:800;color:var(--accent-2);text-align:center;display:none;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.sync-banner.active{display:flex}
+.sync-banner button{background:var(--accent);color:#fff;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:800}
+
+/* BOTTOM NAV */
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;height:var(--nav-h);background:var(--surface);border-top:1.5px solid var(--border);display:none;justify-content:space-around;z-index:100;padding-bottom:env(safe-area-inset-bottom,0);box-shadow:0 -3px 14px rgba(0,0,0,.06)}
+.bottom-nav.active{display:flex}
+.bottom-nav button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--text-3);font-size:9px;font-weight:700;position:relative;padding-top:4px;transition:.15s;min-width:0}
+.bottom-nav button .ico{font-size:20px}
+.bottom-nav button.active{color:var(--accent-2)}
+.bottom-nav button.active::before{content:'';position:absolute;top:0;width:24px;height:3px;background:linear-gradient(90deg,var(--accent),var(--accent-2));border-radius:0 0 3px 3px}
+
+main{padding:10px;padding-bottom:calc(var(--nav-h) + 14px);max-width:1400px;margin:0 auto;display:none}
+main.active{display:block}
+.section{display:none}
+.section.active{display:block;animation:fadeIn .2s}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARD */
+.card{background:var(--surface);border-radius:12px;padding:13px;margin-bottom:11px;border:1px solid var(--border-2);box-shadow:0 1px 3px rgba(26,41,56,.04)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:9px;padding-bottom:7px;border-bottom:2px solid var(--accent-soft);flex-wrap:wrap}
+.card-title{font-size:13px;font-weight:800;color:var(--brand);display:flex;align-items:center;gap:6px}
+.card-title::before{content:'';width:4px;height:14px;background:linear-gradient(180deg,var(--accent),var(--accent-2));border-radius:2px}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:7px;margin-bottom:11px}
+.kpi{background:var(--surface);border:1.5px solid var(--border-2);border-radius:10px;padding:9px 5px;text-align:center;cursor:pointer;transition:.15s}
+.kpi:active{border-color:var(--accent);transform:translateY(-1px)}
+.kpi.on{background:linear-gradient(135deg,var(--accent-soft),var(--accent-50));border-color:var(--accent)}
+.kpi .v{font-size:20px;font-weight:900;color:var(--brand);line-height:1}
+.kpi .l{font-size:9px;color:var(--text-3);margin-top:3px;font-weight:800}
+.kpi.ok .v{color:var(--ok)}
+.kpi.warn .v{color:var(--accent-2)}
+.kpi.bad .v{color:var(--danger)}
+
+/* TABLE */
+.tbl-wrap{background:var(--surface);border-radius:8px;overflow:hidden;border:1px solid var(--border-2)}
+.tbl-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.tbl{width:100%;border-collapse:collapse;font-size:11px}
+.tbl thead{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff}
+.tbl thead th{padding:7px 5px;text-align:right;font-weight:800;font-size:10px;white-space:nowrap;position:sticky;top:0;z-index:1}
+.tbl tbody tr{border-bottom:1px solid var(--border-2);transition:background .12s}
+.tbl tbody tr:active{background:var(--accent-soft)}
+.tbl tbody tr.done{background:#F0FDF4}
+.tbl tbody tr.active{background:var(--accent-soft)}
+.tbl tbody tr.overdue{background:#FEF2F2}
+.tbl tbody td{padding:7px 5px;font-weight:600;vertical-align:middle;font-size:11px;line-height:1.4}
+.tbl tbody td.nm{font-weight:800}
+.tbl tbody td.time{font-family:monospace;direction:ltr;text-align:right;font-weight:800;color:var(--brand);font-size:10px}
+.tbl tbody td.dur{font-weight:900;color:var(--accent-2);font-size:10px}
+.st{padding:3px 7px;border-radius:5px;font-size:9px;font-weight:800;display:inline-block;white-space:nowrap}
+.st.pending{background:#F1F5F9;color:var(--text-3)}
+.st.running{background:var(--accent-50);color:var(--accent-2)}
+.st.done{background:#ECFDF5;color:var(--ok)}
+.mini-btn{padding:4px 9px;border-radius:6px;border:none;font-family:inherit;font-size:10px;font-weight:800;cursor:pointer;white-space:nowrap;transition:.15s}
+.mini-btn.start{background:linear-gradient(135deg,var(--accent-3),var(--accent));color:#fff}
+.mini-btn.finish{background:linear-gradient(135deg,#10B981,#059669);color:#fff}
+
+/* CHECKLIST */
+.ck-tbl{width:100%;border-collapse:collapse;font-size:10px}
+.ck-tbl thead{background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;position:sticky;top:0;z-index:2}
+.ck-tbl thead th{padding:7px 4px;text-align:center;font-weight:800;font-size:10px;white-space:nowrap}
+.ck-tbl tbody tr{border-bottom:1px solid var(--border-2);transition:.12s}
+.ck-tbl tbody tr.crit-low{background:#FEF2F2}
+.ck-tbl tbody td{padding:6px 4px;vertical-align:middle;font-size:10px}
+.ck-tbl .ck-num{width:24px;text-align:center;font-weight:800;color:var(--text-3);font-size:9px}
+.ck-tbl .ck-name{font-weight:800;color:var(--text);font-size:10px}
+.ck-tbl .ck-crit{width:56px;text-align:center}
+.ck-tbl .ck-crit .w{font-size:8px;padding:2px 4px;border-radius:4px;font-weight:800;display:inline-block}
+.ck-tbl .ck-crit .w.critical{background:#FEF2F2;color:var(--danger);border:1px solid #FECACA}
+.ck-tbl .ck-crit .w.normal{background:#EFF6FF;color:#2563EB;border:1px solid #BFDBFE}
+.ck-tbl .ck-weight{width:34px;text-align:center;font-weight:900;color:var(--accent-2);font-size:9px}
+.ck-tbl .ck-val{width:80px;text-align:center}
+.ck-tbl .ck-val select{padding:4px 5px;border:1.5px solid var(--border);border-radius:5px;background:var(--surface);font-size:10px;width:100%;text-align:center;font-weight:800;cursor:pointer}
+.ck-tbl .ck-val select.s100{background:#ECFDF5;color:#059669;border-color:#A7F3D0}
+.ck-tbl .ck-val select.s75{background:#F0FDF4;color:#10B981;border-color:#BBF7D0}
+.ck-tbl .ck-val select.s50{background:#FFFBEB;color:#D97706;border-color:#FDE68A}
+.ck-tbl .ck-val select.s25{background:#FFF7ED;color:#EA580C;border-color:#FED7AA}
+.ck-tbl .ck-val select.s0{background:#FEF2F2;color:#DC2626;border-color:#FECACA}
+.ck-tbl .ck-note{width:90px}
+.ck-tbl .ck-note input{padding:4px 5px;border:1px solid var(--border);border-radius:5px;background:var(--surface);font-size:9px;width:100%}
+
+/* HELP BOX */
+.help-box{background:linear-gradient(135deg,#FFF8F0,#FFE4CC);border:1.5px solid var(--accent);border-radius:10px;padding:9px 11px;margin-bottom:9px;font-size:10px;line-height:1.7;color:#7C2D12;font-weight:700}
+.help-box strong{color:var(--brand);font-weight:900}
+.help-box .badge{background:var(--brand);color:#fff;padding:1px 6px;border-radius:4px;font-size:9px;font-weight:800;display:inline-block;margin:0 2px}
+
+/* BUTTONS */
+.btn{padding:9px 12px;background:linear-gradient(135deg,var(--brand),var(--brand-2));color:#fff;border-radius:8px;font-weight:800;font-size:12px;display:inline-flex;align-items:center;justify-content:center;gap:5px;border:none;cursor:pointer;transition:.15s}
+.btn:active{transform:translateY(-1px);box-shadow:0 4px 12px rgba(11,61,46,.2)}
+.btn.orange{background:linear-gradient(135deg,var(--accent-3),var(--accent-2));box-shadow:0 4px 12px var(--accent-glow)}
+.btn.green{background:linear-gradient(135deg,#10B981,#059669)}
+.btn.red{background:linear-gradient(135deg,#EF4444,#DC2626)}
+.btn.gray{background:var(--surface-2);color:var(--text-2);border:1.5px solid var(--border)}
+.btn.full{width:100%}
+.btn.sm{padding:5px 9px;font-size:10px}
+.btn-row{display:flex;gap:6px;flex-wrap:wrap}
+.btn-row .btn{flex:1;min-width:80px}
+
+/* TABS */
+.tabs{display:flex;gap:5px;overflow-x:auto;padding-bottom:6px;margin-bottom:9px;-webkit-overflow-scrolling:touch}
+.tab{padding:6px 11px;border:1.5px solid var(--border);background:var(--surface);border-radius:14px;font-family:inherit;font-weight:800;font-size:10px;cursor:pointer;color:var(--text-2);white-space:nowrap;flex-shrink:0;transition:.15s}
+.tab.on{background:linear-gradient(135deg,var(--accent),var(--accent-2));color:#fff;border-color:transparent}
+
+/* SPACES */
+.sp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:7px}
+.sp-card{background:var(--surface);border:1.5px solid var(--border-2);border-radius:10px;padding:9px 5px;text-align:center;cursor:pointer;transition:.15s;font-size:10px}
+.sp-card:active{border-color:var(--accent);transform:translateY(-2px)}
+.sp-card .ic{font-size:20px;margin-bottom:3px;display:block}
+.sp-card .lb{font-size:10px;font-weight:800}
+
+/* SCORE BOX */
+.score-box{background:linear-gradient(135deg,var(--brand),var(--brand-2),var(--accent-2));color:#fff;border-radius:12px;padding:14px;text-align:center;margin-bottom:11px;box-shadow:0 8px 24px var(--accent-glow)}
+.score-box .lbl{font-size:10px;opacity:.9;font-weight:800}
+.score-box .v{font-size:38px;font-weight:900;line-height:1;margin:4px 0}
+.score-box .s{font-size:12px;font-weight:800;margin-top:4px}
+.score-box .bar{height:6px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:8px;overflow:hidden}
+.score-box .bar>div{height:100%;background:#fff;border-radius:4px;transition:width .3s}
+.score-box .ranges{display:flex;justify-content:space-between;font-size:8px;opacity:.9;font-weight:800;margin-top:6px;gap:2px;flex-wrap:wrap}
+.score-box .info-row{font-size:10px;opacity:.9;font-weight:800;margin-top:7px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.score-box .appa-badge{display:inline-block;background:rgba(255,255,255,.25);padding:3px 9px;border-radius:12px;font-size:10px;font-weight:900;margin-top:5px}
+
+/* NCR */
+.ncr{background:var(--surface);border-radius:10px;padding:9px;margin-bottom:7px;border:1.5px solid var(--border-2);border-right-width:5px}
+.ncr.c{border-right-color:var(--danger)}
+.ncr.m{border-right-color:var(--accent)}
+.ncr.n{border-right-color:var(--info)}
+.ncr.closed{opacity:.6;background:var(--surface-2)}
+.ncr.overdue{border-right-color:#DC2626;box-shadow:0 0 0 2px #FEE2E2}
+.bdg{font-size:8px;padding:2px 6px;border-radius:4px;font-weight:800;display:inline-block;margin-left:2px;margin-bottom:2px}
+.bdg.r{background:#FEF2F2;color:var(--danger)}
+.bdg.o{background:var(--accent-50);color:var(--accent-2)}
+.bdg.b{background:#EFF6FF;color:#2563EB}
+.bdg.g{background:#ECFDF5;color:var(--ok)}
+.ncr h5{font-size:11px;font-weight:800;margin:5px 0 3px}
+.ncr .meta{font-size:9px;color:var(--text-3);font-weight:700;margin-bottom:4px}
+.ncr .desc{font-size:10px;color:var(--text-2);line-height:1.5;margin-bottom:5px}
+.ncr .workflow{display:flex;gap:3px;margin:5px 0;font-size:8px;font-weight:800;flex-wrap:wrap}
+.ncr .wf-step{padding:2px 5px;border-radius:4px;background:var(--surface-2);color:var(--text-3);border:1px solid var(--border)}
+.ncr .wf-step.done{background:#ECFDF5;color:#059669;border-color:#A7F3D0}
+.ncr .wf-step.current{background:var(--accent-50);color:var(--accent-2);border-color:var(--accent)}
+.ncr .sla-bar{height:4px;background:var(--border);border-radius:2px;margin:4px 0;overflow:hidden}
+.ncr .sla-bar>div{height:100%;border-radius:2px;transition:width .3s}
+
+/* EMPTY */
+.empty{text-align:center;padding:22px 10px;color:var(--text-3);font-size:11px}
+.empty .ic{font-size:28px;margin-bottom:5px;display:block;opacity:.4}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;background:rgba(10,20,30,.6);backdrop-filter:blur(3px);z-index:1000;display:none;align-items:center;justify-content:center;padding:12px}
+.modal-bg.show{display:flex}
+.modal{background:var(--surface);border-radius:14px;padding:16px;width:100%;max-width:540px;max-height:88vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
+.modal h3{font-size:14px;font-weight:900;color:var(--brand);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+.modal .close{font-size:22px;color:var(--text-3);padding:2px;background:none;border:none;cursor:pointer}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:5px 10px;font-size:11px;margin-bottom:9px}
+.kv .k{color:var(--text-3);font-weight:700}
+.kv .v{color:var(--text);font-weight:800;word-break:break-all}
+
+/* MANUAL */
+.manual{background:var(--surface);border-radius:10px;padding:13px 15px;border:1px solid var(--border-2);white-space:pre-wrap;font-size:11px;line-height:1.85;font-family:'Vazirmatn',Tahoma,sans-serif}
+
+/* TOAST */
+.toast{position:fixed;bottom:calc(var(--nav-h) + 12px);right:50%;transform:translateX(50%) translateY(100px);background:var(--brand);color:#fff;padding:10px 18px;border-radius:22px;font-size:11px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:.3s;z-index:2000;max-width:90%;text-align:center;pointer-events:none}
+.toast.show{opacity:1;transform:translateX(50%) translateY(0)}
+.toast.ok{background:var(--ok)}
+.toast.err{background:var(--danger)}
+.toast.warn{background:var(--accent-2)}
+
+.spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* BAR CHART */
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding:16px 6px 22px;background:var(--surface-2);border-radius:8px;position:relative}
+.bar-chart .bar{flex:1;background:linear-gradient(180deg,var(--accent-3),var(--accent-2));border-radius:5px 5px 0 0;position:relative;min-height:6px;display:flex;align-items:flex-end;justify-content:center;color:#fff;font-weight:900;font-size:10px;padding-bottom:3px}
+.bar-chart .bar span{position:absolute;bottom:-18px;left:0;right:0;text-align:center;font-size:9px;font-weight:800;color:var(--text-3)}
+
+/* KPI CARD */
+.kpi-card{background:var(--surface);border:1.5px solid var(--border-2);border-radius:10px;padding:11px;text-align:center}
+.kpi-card .k-v{font-size:24px;font-weight:900;line-height:1;margin-bottom:3px}
+.kpi-card .k-l{font-size:9px;color:var(--text-3);font-weight:800;margin-bottom:3px}
+.kpi-card .k-t{font-size:8px;color:var(--text-2);font-weight:700}
+.kpi-card.good .k-v{color:var(--ok)}
+.kpi-card.warn .k-v{color:var(--accent-2)}
+.kpi-card.bad .k-v{color:var(--danger)}
+
+/* APPA */
+.appa-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:7px}
+.appa-card{border-radius:8px;padding:9px;border:1.5px solid;font-size:9px;line-height:1.55}
+.appa-card.l1{background:#ECFDF5;border-color:#A7F3D0;color:#065F46}
+.appa-card.l2{background:#F0FDF4;border-color:#BBF7D0;color:#166534}
+.appa-card.l3{background:#FFFBEB;border-color:#FDE68A;color:#92400E}
+.appa-card.l4{background:#FFF7ED;border-color:#FED7AA;color:#9A3412}
+.appa-card.l5{background:#FEF2F2;border-color:#FECACA;color:#991B1B}
+.appa-card .appa-title{font-weight:900;font-size:10px;margin-bottom:3px}
+.appa-card .appa-range{font-size:8px;font-weight:800;opacity:.8;margin-bottom:4px}
+.appa-card ul{list-style:none;padding:0;font-size:8px}
+.appa-card li{padding:1px 0;font-weight:600}
+.appa-card li::before{content:'• ';font-weight:900}
+
+/* SETTINGS */
+.sync-info{background:var(--surface-2);border-radius:8px;padding:9px;font-size:10px;font-weight:700;color:var(--text-2);line-height:1.7;margin-bottom:9px}
+.sync-info .ok{color:var(--ok);font-weight:900}
+.sync-info .bad{color:var(--danger);font-weight:900}
+
+@media (max-width:400px){
+  html{font-size:12px}
+  .brand-text h1{max-width:85px}
+  .brand-text .sub{max-width:85px}
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .ck-tbl .ck-weight{display:none}
+  .ck-tbl .ck-note{width:70px}
+  .bottom-nav button{font-size:8px}
+  .bottom-nav button .ico{font-size:18px}
+  .header-actions{gap:3px}
+  .hbtn{width:32px;height:32px;font-size:13px}
+}
+@media print{.app-header,.bottom-nav,.toast,.header-actions,.sync-banner{display:none!important}main{padding:0;padding-bottom:0!important}}
+</style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div class="login-screen" id="loginScreen">
+  <div class="login-box">
+    <div class="login-logo">ه</div>
+    <div class="login-title">هامین</div>
+    <div class="login-sub">هوشمندسازی امور اجرایی<br>و مدیریت یکپارچه نگهداشت</div>
+    <div class="login-err" id="loginErr"></div>
+    <div style="font-size:11px;color:#64748B;text-align:center;font-weight:800;margin-bottom:8px">👤 سمت شغلی خود را انتخاب کنید</div>
+    <div class="role-grid" id="roleGrid"></div>
+    <div style="font-size:10px;color:#94A3B8;text-align:center;margin-top:12px;font-weight:700;line-height:1.7">
+      🔐 این دستگاه شناسه یکتا دریافت می‌کند<br>
+      📱 چند کاربر می‌توانند همزمان استفاده کنند<br>
+      ☁️ داده‌ها به سرور مرکزی همگام می‌شوند
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header class="app-header" id="appHeader">
+  <div class="header-top">
+    <div class="brand">
+      <div class="brand-logo" id="brandIcon">ه</div>
+      <div class="brand-text">
+        <h1 id="hTitle">هامین</h1>
+        <div class="sub" id="hSub">—</div>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button class="hbtn" onclick="openMenu()" title="منو">☰</button>
+      <button class="hbtn" onclick="syncNow()" id="syncBtn" title="همگام‌سازی">🔄<span class="dot"></span></button>
+      <button class="hbtn" onclick="toggleTheme()" id="themeBtn" title="تم">🌙</button>
+      <button class="hbtn" onclick="logout()" title="خروج">⏻</button>
+    </div>
+  </div>
+  <div class="sync-banner" id="syncBanner">
+    <span id="syncBannerText">آفلاین</span>
+    <button onclick="syncNow()">همگام‌سازی</button>
+  </div>
+</header>
+
+<main id="main">
+  <!-- DASHBOARD -->
+  <section id="sec-dashboard" class="section active">
+    <div id="welcomeBox"></div>
+    <div class="kpis">
+      <div class="kpi on" onclick="setFilter('all')"><div class="v" id="kT">۰</div><div class="l">کل وظایف</div></div>
+      <div class="kpi ok" onclick="setFilter('done')"><div class="v" id="kD">۰</div><div class="l">تکمیل</div></div>
+      <div class="kpi warn" onclick="setFilter('running')"><div class="v" id="kR">۰</div><div class="l">در حال</div></div>
+      <div class="kpi bad" onclick="setFilter('pending')"><div class="v" id="kP">۰</div><div class="l">در انتظار</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="listTitle">📋 وظایف امروز</div>
+        <div style="display:flex;gap:4px">
+          <button class="btn orange sm" onclick="exportTasksCSV()">⬇ CSV</button>
+          <button class="btn gray sm" onclick="printPage()">🖨</button>
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:6px"><input id="searchInput" placeholder="🔍 جستجو..." oninput="applySearch()"></div>
+      <div class="tbl-wrap"><div class="tbl-scroll">
+        <table class="tbl">
+          <thead><tr>
+            <th style="width:24px">#</th><th>عنوان فعالیت</th>
+            <th style="width:70px">گروه</th>
+            <th style="width:50px">شروع</th>
+            <th style="width:50px">پایان</th>
+            <th style="width:50px">شروع واقعی</th>
+            <th style="width:50px">پایان واقعی</th>
+            <th style="width:50px">مدت</th>
+            <th style="width:44px">وضعیت</th>
+            <th style="width:42px">عمل</th>
+          </tr></thead>
+          <tbody id="taskBody"></tbody>
+        </table>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- TASKS -->
+  <section id="sec-tasks" class="section">
+    <div class="kpis">
+      <div class="kpi on" onclick="setTFilter('all')"><div class="v" id="tT">۰</div><div class="l">کل</div></div>
+      <div class="kpi ok" onclick="setTFilter('done')"><div class="v" id="tD">۰</div><div class="l">تکمیل</div></div>
+      <div class="kpi warn" onclick="setTFilter('running')"><div class="v" id="tR">۰</div><div class="l">در حال</div></div>
+      <div class="kpi bad" onclick="setTFilter('pending')"><div class="v" id="tP">۰</div><div class="l">انتظار</div></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <div class="card-title" id="tListTitle">📋 وظایف من</div>
+        <div style="display:flex;gap:4px">
+          <button class="btn orange sm" onclick="exportTasksCSV()">⬇ CSV</button>
+          <button class="btn gray sm" onclick="printPage()">🖨</button>
+        </div>
+      </div>
+      <div class="fg" style="margin-bottom:6px"><input id="tSearchInput" placeholder="🔍 جستجو..." oninput="applyTSearch()"></div>
+      <div class="tbl-wrap"><div class="tbl-scroll">
+        <table class="tbl">
+          <thead><tr>
+            <th style="width:24px">#</th><th>عنوان فعالیت</th>
+            <th style="width:70px">گروه</th>
+            <th style="width:50px">شروع</th>
+            <th style="width:50px">پایان</th>
+            <th style="width:50px">شروع واقعی</th>
+            <th style="width:50px">پایان واقعی</th>
+            <th style="width:50px">مدت</th>
+            <th style="width:44px">وضعیت</th>
+            <th style="width:42px">عمل</th>
+          </tr></thead>
+          <tbody id="tTaskBody"></tbody>
+        </table>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- INSPECTION -->
+  <section id="sec-inspection" class="section">
+    <div class="card">
+      <div class="card-head"><div class="card-title">🔍 بازرسی جدید</div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <div class="fg" style="margin-bottom:4px"><label>ساختمان</label><select id="selB"></select></div>
+        <div class="fg" style="margin-bottom:4px"><label>فضا</label><select id="selS"></select></div>
+      </div>
+      <button class="btn orange full" onclick="loadChecklist()">🔄 بارگذاری چک‌لیست</button>
+    </div>
+    <div id="spWrap" class="card">
+      <div class="card-head"><div class="card-title">فضاهای قابل بازرسی</div></div>
+      <div class="sp-grid" id="spGrid"></div>
+    </div>
+    <div id="scoreWrap" class="hidden">
+      <div class="score-box">
+        <div class="lbl">امتیاز نهایی بازرسی (میانگین وزنی)</div>
+        <div class="v" id="fScore">۰</div>
+        <div class="s" id="fLabel">—</div>
+        <div class="bar"><div id="fBar" style="width:0%"></div></div>
+        <div class="ranges"><span>🔴 ۰-۳۹</span><span>🟠 ۴۰-۵۹</span><span>🟡 ۶۰-۷۴</span><span>🟢 ۷۵-۸۹</span><span>✅ ۹۰-۱۰۰</span></div>
+        <div class="appa-badge" id="appaBadge">—</div>
+        <div class="info-row">
+          <span id="tInsp">⏱ 0 ثانیه</span>
+          <span id="cDone">۰ از ۰</span>
+          <span id="cCrit">🚨 ۰ بحرانی</span>
+        </div>
+      </div>
+    </div>
+    <div id="ckWrap" class="hidden">
+      <div class="card">
+        <div class="card-head">
+          <div class="card-title" id="ckTitle">📋 چک‌لیست</div>
+          <div style="display:flex;gap:4px">
+            <button class="btn green sm" onclick="allOK()">✓ همه ۱۰۰</button>
+            <button class="btn gray sm" onclick="cancelInsp()">← بازگشت</button>
+          </div>
+        </div>
+        <div class="help-box">
+          <strong>📖 راهنمای امتیازدهی:</strong><br>
+          • <span class="badge">۱۰۰</span> عالی • <span class="badge">۷۵</span> خوب • <span class="badge">۵۰</span> متوسط<br>
+          • <span class="badge">۲۵</span> ضعیف • <span class="badge">۰</span> بحرانی<br>
+          <strong>🚨 آیتم بحرانی:</strong> امتیاز &lt; ۵۰ → Critical Failure با وزن ×۳<br>
+          <strong>⚪ آیتم عادی:</strong> فقط وزن پایه
+        </div>
+        <div class="tbl-wrap"><div class="tbl-scroll">
+          <table class="ck-tbl">
+            <thead><tr>
+              <th style="width:24px">#</th>
+              <th>پارامتر</th>
+              <th style="width:56px">سطح</th>
+              <th style="width:34px">وزن</th>
+              <th style="width:80px">امتیاز</th>
+              <th style="width:90px">یادداشت</th>
+            </tr></thead>
+            <tbody id="ckBody"></tbody>
+          </table>
+        </div></div>
+        <div class="fg" style="margin-top:8px"><label>یادداشت کلی</label><textarea id="findings" rows="2" placeholder="مشاهدات..."></textarea></div>
+        <button class="btn green full" onclick="submitInsp()">💾 ثبت بازرسی</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- NCR -->
+  <section id="sec-ncr" class="section">
+    <div class="card">
+      <div class="card-head"><div class="card-title">📖 عدم انطباق (NCR)</div></div>
+      <p style="font-size:11px;line-height:1.6;color:var(--text-2)">هر موردی مطابق استاندارد نباشد، خودکار NCR صادر می‌شود و در ۴ مرحله پیگیری می‌شود: باز → در حال اقدام → در انتظار تأیید → بسته</p>
+    </div>
+    <div class="tabs">
+      <button class="tab on" onclick="setNcrF('all')">📋 همه</button>
+      <button class="tab" onclick="setNcrF('open')">🔴 باز</button>
+      <button class="tab" onclick="setNcrF('progress')">⏳ در اقدام</button>
+      <button class="tab" onclick="setNcrF('pending')">🕓 در انتظار</button>
+      <button class="tab" onclick="setNcrF('closed')">✅ بسته</button>
+      <button class="tab" onclick="setNcrF('Critical')">🚨 بحرانی</button>
+    </div>
+    <div class="fg" style="margin-bottom:6px"><input id="ncrSearch" placeholder="🔍 جستجو..." oninput="renderNCR()"></div>
+    <div id="ncrList"></div>
+  </section>
+
+  <!-- ATTENDANCE -->
+  <section id="sec-attendance" class="section">
+    <div class="card">
+      <div class="card-head"><div class="card-title">⏰ وضعیت امروز</div></div>
+      <div id="todayBox"><div class="empty"><span class="ic">⏳</span></div></div>
+    </div>
+    <div class="card">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+        <button class="btn green full" onclick="checkIn()">✅ ثبت ورود</button>
+        <button class="btn orange full" onclick="checkOut()">🚪 ثبت خروج</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">📜 سابقه ۱۰ مورد آخر</div></div>
+      <div id="histList"></div>
+    </div>
+  </section>
+
+  <!-- MANUAL -->
+  <section id="sec-manual" class="section">
+    <div class="tabs" id="manualTabs"></div>
+    <div id="manualContent"></div>
+  </section>
+
+  <!-- REPORTS -->
+  <section id="sec-reports" class="section">
+    <div id="reportsContent"></div>
+  </section>
+
+  <!-- TEAM -->
+  <section id="sec-team" class="section">
+    <div class="card">
+      <div class="card-head"><div class="card-title">👥 دستگاه‌های فعال</div></div>
+      <p style="font-size:11px;color:var(--text-2);line-height:1.6;margin-bottom:8px">هر دستگاه با شناسه یکتا و سمت شغلی ثبت می‌شود. داده‌های همه دستگاه‌ها پس از همگام‌سازی در این بخش قابل مشاهده است.</p>
+      <div id="teamContent"></div>
+    </div>
+  </section>
+
+  <!-- BUILDINGS -->
+  <section id="sec-buildings" class="section">
+    <div class="card">
+      <div class="card-head"><div class="card-title">🏢 ساختمان‌ها</div></div>
+      <div class="tbl-wrap"><div class="tbl-scroll">
+        <table class="tbl">
+          <thead><tr><th style="width:24px">#</th><th>نام ساختمان</th><th style="width:60px">مساحت</th><th style="width:50px">پرسنل</th><th style="width:50px">سرویس</th><th style="width:44px">طبقات</th></tr></thead>
+          <tbody id="bldBody"></tbody>
+        </table>
+      </div></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section id="sec-settings" class="section">
+    <div class="card">
+      <div class="card-head"><div class="card-title">⚙️ تنظیمات همگام‌سازی</div></div>
+      <div class="sync-info" id="syncInfo"></div>
+      <div class="fg">
+        <label>آدرس سرور (API URL)</label>
+        <input id="syncUrl" placeholder="https://your-server.up.railway.app/api" dir="ltr" style="font-family:monospace;font-size:11px">
+        <div style="font-size:10px;color:var(--text-3);font-weight:700;margin-top:4px;line-height:1.6">
+          💡 این آدرس را از مدیر پشتیبانی بگیرید. اگر سرور تنظیم نشده باشد، داده‌ها فقط روی همین گوشی ذخیره می‌شوند و به اشتراک گذاشته نمی‌شوند.
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn orange" onclick="saveSyncUrl()">💾 ذخیره</button>
+        <button class="btn green" onclick="syncNow()">🔄 همگام‌سازی</button>
+      </div>
+      <div id="adminActions" style="margin-top:10px"></div>
+    </div>
+    <div class="card">
+      <div class="card-head"><div class="card-title">📱 اطلاعات دستگاه</div></div>
+      <div class="kv">
+        <div class="k">شناسه دستگاه:</div><div class="v" id="devId" style="font-family:monospace;direction:ltr;font-size:10px">—</div>
+        <div class="k">سمت شغلی:</div><div class="v" id="devRole">—</div>
+        <div class="k">آخرین همگام‌سازی:</div><div class="v" id="lastSync">—</div>
+        <div class="k">تغییرات همگام‌نشده:</div><div class="v" id="pendingCount">۰</div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<nav class="bottom-nav" id="bottomNav"></nav>
+
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this)closeModal()">
+  <div class="modal" id="modalBody"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱: سمت‌های شغلی
+   ═══════════════════════════════════════════════════════════ */
+const ROLES = {
+  services_staff: {
+    label: "نیروی خدمات",
+    shortLabel: "خدمات",
+    icon: "🧹",
+    desc: "نظافت فضاهای عمومی، سرویس‌ها، پارکینگ و محوطه",
+    pages: ["dashboard","tasks","attendance","manual","settings"]
+  },
+  hospitality_staff: {
+    label: "نیروی تشریفات",
+    shortLabel: "تشریفات",
+    icon: "☕",
+    desc: "سرو صبحانه، میوه، چای و ناهار در طبقات",
+    pages: ["dashboard","tasks","attendance","manual","settings"]
+  },
+  qc_staff: {
+    label: "نیروی کنترل کیفی",
+    shortLabel: "کنترل کیفی",
+    icon: "🔍",
+    desc: "بازرسی میدانی، ثبت امتیاز و پیگیری عدم انطباق",
+    pages: ["dashboard","inspection","ncr","reports","attendance","buildings","manual","settings"]
+  },
+  supervisor: {
+    label: "مسئول تشریفات",
+    shortLabel: "مسئول",
+    icon: "🎯",
+    desc: "نظارت بر پرسنل، کنترل کیفیت و برنامه‌ریزی شیفت",
+    pages: ["dashboard","tasks","inspection","ncr","reports","attendance","buildings","manual","settings"]
+  },
+  support_manager: {
+    label: "مدیر پشتیبانی",
+    shortLabel: "مدیر",
+    icon: "👔",
+    desc: "راهبری، تصویب، تحلیل KPI و همگام‌سازی کلیه دستگاه‌ها",
+    pages: ["dashboard","reports","ncr","team","tasks","inspection","attendance","buildings","manual","settings"]
+  }
+};
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۲: متادیتای ناوبری
+   ═══════════════════════════════════════════════════════════ */
+const NAV_ITEMS = {
+  dashboard:["🏠","داشبورد"],
+  tasks:["📋","وظایف"],
+  inspection:["🔍","بازرسی"],
+  ncr:["⚠️","عدم انطباق"],
+  attendance:["⏰","ورود/خروج"],
+  manual:["📖","شرح وظایف"],
+  reports:["📊","گزارش"],
+  team:["👥","دستگاه‌ها"],
+  buildings:["🏢","ساختمان"],
+  settings:["⚙️","تنظیمات"]
+};
+const NAV_ORDER = ["dashboard","tasks","inspection","ncr","attendance","reports","team","buildings","manual","settings"];
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۳: SLA و اولویت
+   ═══════════════════════════════════════════════════════════ */
+const SLA_TARGETS = {
+  Critical: { response_minutes: 15, resolution_hours: 2 },
+  Major:    { response_minutes: 30, resolution_hours: 8 },
+  Minor:    { response_minutes: 120, resolution_hours: 24 }
+};
+
+function determinePriority(impact, urgency) {
+  const score = impact * urgency;
+  if (score >= 16) return 'Critical';
+  if (score >= 9) return 'Major';
+  return 'Minor';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۴: APPA (۵ سطح)
+   ═══════════════════════════════════════════════════════════ */
+const APPA_LEVELS = {
+  "1": {
+    name: "Orderly Spotlessness", fa: "تمیزی و نظم کامل", range: "90-100",
+    criteria: [
+      "کف و قرنیز براق و بدون تجمع آلودگی در گوشه‌ها",
+      "سطوح عمودی و افقی تازه‌تمیز و بدون لکه",
+      "چراغ‌ها سالم، تمیز و بدون گرد",
+      "سرویس‌ها براق و بی‌بو",
+      "سطل‌ها فقط زباله روزانه دارند و تمیز هستند"
+    ]
+  },
+  "2": {
+    name: "Ordinary Tidiness", fa: "نظم معمولی", range: "75-89",
+    criteria: [
+      "کف تمیز اما ممکن است تا دو روز گرد و لکه داشته باشد",
+      "سطوح در نگاه دقیق لکه‌های جزئی دارند",
+      "چراغ‌ها تمیز اما ممکن است گرد جزئی داشته باشند",
+      "سرویس‌ها تمیز با بوی خیلی جزئی",
+      "سطل‌ها تمیز اما ممکن است زباله دیروز را داشته باشند"
+    ]
+  },
+  "3": {
+    name: "Casual Inattention", fa: "بی‌توجهی گاه‌به‌گاه", range: "60-74",
+    criteria: [
+      "کف جارو شده اما گرد در گوشه‌ها قابل مشاهده است",
+      "سطوح لکه‌های واضح دارند",
+      "برخی چراغ‌ها ممکن است گرد داشته باشند",
+      "سرویس‌ها بوی جزئی دارند",
+      "سطل‌ها ممکن است تا نیمه پر باشند"
+    ]
+  },
+  "4": {
+    name: "Moderate Dinginess", fa: "کثیفی متوسط", range: "40-59",
+    criteria: [
+      "کف کدر و لکه‌دار",
+      "تجمع قابل توجه آلودگی در گوشه‌ها",
+      "کمتر از ۵٪ چراغ‌ها سوخته یا کثیف",
+      "سرویس‌ها بوی نامطبوع دارند",
+      "سطل‌ها ممکن است سرریز کرده باشند"
+    ]
+  },
+  "5": {
+    name: "Unkempt Neglect", fa: "بی‌توجهی و رهاسازی", range: "0-39",
+    criteria: [
+      "عدم نظافت کامل؛ کف کثیف و لکه‌دار",
+      "تجمع زباله در گوشه‌ها",
+      "بیش از ۱۰٪ چراغ‌ها سوخته",
+      "سرویس‌ها بسیار کثیف و بوی شدید",
+      "سطل‌ها سرریز شده و زباله در محیط پخش است"
+    ]
+  }
+};
+
+function getAppaLevel(score) {
+  if (score >= 90) return "1";
+  if (score >= 75) return "2";
+  if (score >= 60) return "3";
+  if (score >= 40) return "4";
+  return "5";
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۵: شرح وظایف (MANUALS)
+   ═══════════════════════════════════════════════════════════ */
+const MANUALS = {
+"نیروی خدمات": `📌 نیروی خدمات — شرح وظایف روزانه
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+■ گزارش به: مسئول تشریفات
+■ محدوده کاری: نظافت فضاهای عمومی، سرویس‌ها، پارکینگ، محوطه
+
+■ وظایف صبحگاهی:
+🔹 06:00-07:00 — نظافت لابی و ورودی اصلی
+🔹 06:30-07:30 — نظافت سرویس همکف و طبقه ۱
+🔹 07:15-07:45 — نظافت راهرو طبقه ۱
+🔹 07:30-08:30 — نظافت سرویس طبقات ۲ تا ۴
+🔹 07:45-08:30 — نظافت راهرو طبقات ۲ تا ۵
+
+■ وظایف میانی روز:
+🔹 08:00-09:15 — بازدید و نظافت آسانسورها
+🔹 08:30-09:15 — نظافت راهرو طبقات ۶ تا ۱۰
+🔹 08:30-09:30 — نظافت سرویس طبقات ۵ تا ۷
+🔹 09:15-09:45 — نظافت راه‌پله شمالی
+🔹 09:30-10:30 — نظافت سرویس طبقات ۸ تا ۱۰
+🔹 09:45-10:15 — نظافت راه‌پله جنوبی
+🔹 10:15-10:45 — نظافت پنجره‌های ورودی
+🔹 10:30-11:00 — شارژ اقلام مصرفی سرویس‌ها
+
+■ وظایف پارکینگ و محوطه:
+🔹 10:45-11:30 — نظافت پارکینگ منفی ۱
+🔹 11:30-12:15 — نظافت پارکینگ منفی ۲
+🔹 12:15-12:45 — نظافت رمپ ورودی
+🔹 14:00-14:45 — بازدید دوره‌ای سرویس‌ها
+🔹 15:00-15:45 — آبیاری و نظافت محوطه
+
+■ وظایف عصرگاهی:
+🔹 16:00-16:30 — جمع‌آوری زباله طبقات ۱ تا ۵
+🔹 16:30-17:00 — جمع‌آوری زباله طبقات ۶ تا ۱۰
+🔹 17:00-17:20 — انتقال زباله به مخزن اصلی
+
+■ شیفت شب:
+🔹 18:00-20:00 — نظافت کامل workstation ها
+🔹 20:00-21:30 — جاروبرقی و لکه‌گیری موکت
+🔹 21:30-22:30 — نظافت اتاق جلسات اصلی
+
+■ وظایف هفتگی:
+🔹 نظافت زیرپایی، شیشه‌ها و کمدهای بال شرقی/غربی
+🔹 شست‌وشوی سطل‌های زباله عمومی
+🔹 نظافت کیس‌ها و دوربین‌ها
+
+■ نکات کلیدی:
+✓ استفاده از علائم هشدار کف خیس
+✓ رعایت اصول ایمنی فردی
+✓ گزارش فوری خرابی‌ها به مسئول
+✓ ثبت دقیق زمان شروع و پایان هر وظیفه`,
+
+"نیروی تشریفات": `📌 نیروی تشریفات — شرح وظایف روزانه
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+■ گزارش به: مسئول تشریفات
+■ محدوده کاری: سرو صبحانه، میوه، چای و ناهار
+
+■ وظایف صبحگاهی:
+🔹 06:00 — روشن کردن روشنایی طبقات
+🔹 06:05 — شست‌وشو و روشن کردن سماور
+🔹 06:20 — چیدمان صبحانه روی ترولی
+🔹 06:45 — تحویل صبحانه از انبار
+🔹 07:00-08:00 — توزیع صبحانه طبقات ۱ تا ۵
+🔹 08:00-09:00 — توزیع صبحانه طبقات ۶ تا ۱۰
+🔹 09:00-09:20 — جمع‌آوری ظروف صبحانه
+🔹 09:20-10:00 — شست‌وشوی ظروف صبحانه
+🔹 10:00-10:15 — مرجوعی صبحانه به انبار
+
+■ میان‌وعده:
+🔹 10:15-10:45 — شست‌وشو و آماده‌سازی میوه
+🔹 10:45-11:30 — توزیع میوه در طبقات
+🔹 11:30-11:45 — دم کردن چای و آماده‌سازی سینی
+🔹 11:45-12:15 — توزیع چای نوبت اول
+
+■ ناهار:
+🔹 12:15-12:30 — دریافت غذا از رستوران
+🔹 12:30-13:30 — توزیع ناهار طبقات ۱ تا ۵
+🔹 13:30-14:30 — توزیع ناهار طبقات ۶ تا ۱۰
+🔹 14:30-15:00 — جمع‌آوری ظروف ناهار
+🔹 15:00-15:45 — شست‌وشوی ظروف ناهار
+
+■ عصرگاهی:
+🔹 15:45-16:15 — توزیع چای نوبت دوم
+🔹 16:15-16:45 — مرتب‌سازی و نظافت آبدارخانه
+🔹 16:45-17:00 — شمارش اقلام و ثبت کسری
+
+■ نکات کلیدی:
+✓ یونیفرم و کارت شناسایی الزامی
+✓ دستکش و ماسک هنگام سرو
+✓ رعایت اصول بهداشت فردی
+✓ گزارش فوری هرگونه نقص
+✓ ثبت دقیق زمان شروع و پایان`,
+
+"نیروی کنترل کیفی": `📌 نیروی کنترل کیفی — شرح وظایف روزانه
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+■ استقلال کامل از تیم اجرایی
+■ گزارش به: مدیر پشتیبانی
+
+■ وظایف صبحگاهی:
+🔹 08:00-08:20 — بررسی گزارش QC روز قبل
+🔹 08:20-08:30 — استخراج اولویت بازرسی روز
+🔹 08:30-09:30 — بازرسی میدانی ساختمان ناهید
+🔹 09:30-09:50 — ثبت عکس و مستندات
+🔹 09:50-10:00 — اعلام فوری موارد بحرانی
+
+■ وظایف میانی روز:
+🔹 10:00-11:00 — بازرسی میدانی ساختمان پردیس
+🔹 11:00-11:30 — بازرسی مجدد (Reinspection)
+🔹 11:30-12:00 — بازرسی سرویس‌های پرتردد
+🔹 12:00-12:30 — بازرسی آشپزخانه و رستوران
+
+■ وظایف عصرگاهی:
+🔹 13:30-14:00 — بازرسی سرزده عصرگاهی
+🔹 14:00-15:00 — بازرسی قبادیان و ارمغان
+🔹 15:00-15:30 — بازرسی مجدد دوم
+🔹 15:30-16:00 — ثبت امتیاز در سامانه
+🔹 16:00-16:30 — تحلیل موارد تکرارشونده
+🔹 16:30-17:00 — تهیه گزارش روزانه
+🔹 17:00-17:15 — ارسال گزارش به مدیر
+🔹 17:15-18:00 — ممیزی و به‌روزرسانی چک‌لیست‌ها
+🔹 18:00-18:30 — ثبت KPI و هماهنگی بازرسی فردا
+🔹 18:30-19:00 — جلسه بازخورد با سرپرستان
+
+═══════════════════════════════════
+📊 سیستم امتیازدهی APPA:
+═══════════════════════════════════
+• 90-100 → Level 1 — Orderly Spotlessness ✅
+• 75-89  → Level 2 — Ordinary Tidiness
+• 60-74  → Level 3 — Casual Inattention
+• 40-59  → Level 4 — Moderate Dinginess
+• 0-39   → Level 5 — Unkempt Neglect
+
+■ شرایط پذیرش:
+✓ حداقل امتیاز 90 از 100
+✓ عدم وجود Critical Failure
+✓ پاسخ SLA ≥ 98٪
+
+■ موارد بحرانی (Critical):
+🚨 بوی شدید یا آلودگی واضح
+🚨 نبود صابون/اقلام ضروری
+🚨 سطل سرریز
+🚨 Spill بدون رسیدگی
+🚨 کف لغزنده بدون علائم
+🚨 آلودگی لابی/VIP
+🚨 آلودگی رستوران
+🚨 وجود حشره
+🚨 اختلاط مواد شیمیایی خطرناک`,
+
+"مسئول تشریفات": `📌 مسئول تشریفات — شرح وظایف روزانه
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+■ گزارش به: مدیر پشتیبانی
+■ زیرمجموعه: نیروی خدمات، نیروی تشریفات، نیروی کنترل کیفی
+
+■ وظایف صبحگاهی:
+🔹 06:00-06:15 — کنترل حضور و غیاب پرسنل
+🔹 06:15-06:30 — تخصیص وظایف روزانه
+🔹 06:30-06:45 — بررسی جایگزینی غایبین
+🔹 06:45-07:15 — بازدید قبل از ساعت اداری
+🔹 07:15-07:45 — کنترل آماده‌سازی صبحانه
+🔹 07:45-08:30 — نظارت بر توزیع صبحانه
+
+■ وظایف میانی روز:
+🔹 08:30-09:00 — بازرسی کیفیت سرویس‌ها
+🔹 09:00-09:30 — ثبت عدم انطباق‌های صبح
+🔹 09:30-10:00 — بازدید آشپزخانه و آبدارخانه
+🔹 10:00-10:30 — کنترل موجودی مواد مصرفی
+🔹 10:30-11:00 — پاسخ به درخواست‌های واحدها
+🔹 11:00-11:30 — کنترل کیفیت میوه
+🔹 11:30-12:00 — نظارت بر توزیع چای
+🔹 12:00-12:30 — کنترل آمادگی ناهار
+🔹 12:30-14:00 — نظارت بر توزیع ناهار
+
+■ وظایف عصرگاهی:
+🔹 14:00-14:30 — بازرسی سرویس‌ها پس از ناهار
+🔹 14:30-15:00 — ثبت عدم انطباق‌های عصر
+🔹 15:00-15:30 — برنامه‌ریزی وظایف شیفت شب
+🔹 15:30-16:00 — تحویل و تحول شیفت
+🔹 16:00-16:30 — بازدید میدانی عصرگاهی
+🔹 16:30-17:00 — کنترل کار پرسنل شیفت عصر
+🔹 17:00-17:30 — پیگیری اصلاح عدم انطباق‌ها
+🔹 17:30-17:45 — کنترل نهایی لابی و ورودی
+🔹 17:45-18:00 — ثبت گزارش روزانه
+
+■ نکات کلیدی:
+✓ حداقل ۵۰٪ زمان صرف نظارت میدانی
+✓ پاسخ فوری به Spill و موارد بحرانی
+✓ ارتباط مستمر با نیروی کنترل کیفی
+✓ ثبت دقیق همه وظایف در سامانه`,
+
+"مدیر پشتیبانی": `📌 مدیر پشتیبانی — شرح وظایف راهبردی
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+■ گزارش به: مدیرعامل
+■ زیرمجموعه: مسئول تشریفات، نیروی کنترل کیفی، نیروی خدمات، نیروی تشریفات
+
+■ وظایف راهبردی روزانه:
+🔹 08:30-09:00 — بررسی داشبورد مدیریتی
+🔹 09:00-09:30 — بررسی گزارش عملکرد روز قبل
+🔹 09:30-10:15 — جلسه با مسئول تشریفات
+🔹 10:15-11:15 — بررسی KPI ماهانه سازمان
+🔹 11:15-11:45 — تصویب اقدامات راهبردی
+🔹 14:00-15:00 — جلسه با مدیران ارشد
+🔹 15:00-16:00 — بررسی و تصویب قراردادها
+🔹 16:00-16:30 — تصویب بودجه ماهانه
+🔹 16:30-17:00 — ارزیابی عملکرد تیم مدیریتی
+🔹 17:00-17:30 — تدوین گزارش راهبردی
+
+■ شاخص‌های کلان (KPI):
+• QA Compliance ≥ 95٪
+• Critical Failure = 0
+• NCR Closure Rate ≥ 95٪
+• SLA Compliance ≥ 98٪
+• PPM Compliance ≥ 90٪
+• Restroom Check ≥ 98٪
+• Shift Handover = 100٪
+
+■ وظایف ویژه مدیر پشتیبانی:
+✓ نظارت بر همگام‌سازی همه دستگاه‌ها
+✓ تأیید نهایی NCRهای بحرانی
+✓ تحلیل روندهای تکرارشونده
+✓ تصویب اقدامات اصلاحی راهبردی
+✓ گزارش‌گیری از همه ساختمان‌ها`
+};
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۶: وظایف بر اساس سمت
+   ═══════════════════════════════════════════════════════════ */
+const TASKS_BY_ROLE = {
+  services_staff: [
+    ["نظافت لابی و ورودی اصلی","نظافت عمومی","06:00","07:00"],
+    ["نظافت راهرو طبقه ۱","نظافت عمومی","07:15","07:45"],
+    ["نظافت راهرو طبقات ۲ تا ۵","نظافت عمومی","07:45","08:30"],
+    ["نظافت راهرو طبقات ۶ تا ۱۰","نظافت عمومی","08:30","09:15"],
+    ["نظافت راه‌پله شمالی","نظافت عمومی","09:15","09:45"],
+    ["نظافت راه‌پله جنوبی","نظافت عمومی","09:45","10:15"],
+    ["نظافت پنجره‌های ورودی","نظافت عمومی","10:15","10:45"],
+    ["بازدید و نظافت آسانسور ۱","نظافت عمومی","11:00","11:15"],
+    ["بازدید و نظافت آسانسور ۲","نظافت عمومی","12:00","12:15"],
+    ["بازدید و نظافت آسانسور ۳","نظافت عمومی","14:00","14:15"],
+    ["نظافت سرویس همکف و طبقه ۱","سرویس بهداشتی","06:30","07:30"],
+    ["نظافت سرویس طبقات ۲ تا ۴","سرویس بهداشتی","07:30","08:30"],
+    ["نظافت سرویس طبقات ۵ تا ۷","سرویس بهداشتی","08:30","09:30"],
+    ["نظافت سرویس طبقات ۸ تا ۱۰","سرویس بهداشتی","09:30","10:30"],
+    ["شارژ اقلام مصرفی سرویس‌ها","سرویس بهداشتی","10:30","11:00"],
+    ["بازدید دوره‌ای سرویس‌ها","سرویس بهداشتی","14:00","14:45"],
+    ["نظافت پارکینگ منفی ۱","پارکینگ","10:45","11:30"],
+    ["نظافت پارکینگ منفی ۲","پارکینگ","11:30","12:15"],
+    ["نظافت رمپ ورودی پارکینگ","پارکینگ","12:15","12:45"],
+    ["آبیاری و نظافت محوطه","محوطه","15:00","15:45"],
+    ["جمع‌آوری زباله طبقات ۱ تا ۵","زباله","16:00","16:30"],
+    ["جمع‌آوری زباله طبقات ۶ تا ۱۰","زباله","16:30","17:00"],
+    ["انتقال زباله به مخزن اصلی","زباله","17:00","17:20"],
+    ["نظافت کامل workstation ها","شیفت شب","18:00","20:00"],
+    ["جاروبرقی و لکه‌گیری موکت","شیفت شب","20:00","21:30"],
+    ["نظافت اتاق جلسات اصلی","شیفت شب","21:30","22:30"],
+    ["نظافت زیرپایی بال شرقی/غربی","هفتگی","08:00","09:00"],
+    ["نظافت شیشه‌های بال شرقی/غربی","هفتگی","09:00","10:00"],
+    ["نظافت کمدهای بال شرقی/غربی","هفتگی","10:00","11:00"],
+    ["شست‌وشوی سطل‌های زباله عمومی","هفتگی","11:00","12:00"],
+    ["نظافت کیس‌ها و دوربین‌ها","هفتگی","13:00","14:00"]
+  ],
+  hospitality_staff: [
+    ["روشن کردن روشنایی طبقات","صبحانه","06:00","06:05"],
+    ["شست‌وشو و روشن کردن سماور","صبحانه","06:05","06:20"],
+    ["چیدمان صبحانه روی ترولی","صبحانه","06:20","06:45"],
+    ["تحویل صبحانه از انبار","صبحانه","06:45","07:00"],
+    ["توزیع صبحانه طبقات ۱ تا ۵","صبحانه","07:00","08:00"],
+    ["توزیع صبحانه طبقات ۶ تا ۱۰","صبحانه","08:00","09:00"],
+    ["جمع‌آوری ظروف صبحانه","صبحانه","09:00","09:20"],
+    ["شست‌وشوی ظروف صبحانه","صبحانه","09:20","10:00"],
+    ["مرجوعی صبحانه به انبار","صبحانه","10:00","10:15"],
+    ["شست‌وشو و آماده‌سازی میوه","میان‌وعده","10:15","10:45"],
+    ["توزیع میوه در طبقات","میان‌وعده","10:45","11:30"],
+    ["دم کردن چای و آماده‌سازی سینی","میان‌وعده","11:30","11:45"],
+    ["توزیع چای نوبت اول","میان‌وعده","11:45","12:15"],
+    ["دریافت غذا از رستوران","ناهار","12:15","12:30"],
+    ["توزیع ناهار طبقات ۱ تا ۵","ناهار","12:30","13:30"],
+    ["توزیع ناهار طبقات ۶ تا ۱۰","ناهار","13:30","14:30"],
+    ["جمع‌آوری ظروف ناهار","ناهار","14:30","15:00"],
+    ["شست‌وشوی ظروف ناهار","ناهار","15:00","15:45"],
+    ["توزیع چای نوبت دوم","ناهار","15:45","16:15"],
+    ["مرتب‌سازی و نظافت آبدارخانه","ناهار","16:15","16:45"],
+    ["شمارش اقلام و ثبت کسری","ناهار","16:45","17:00"],
+    ["نظافت اتاق مدیران طبقه ۵","نظافت اتاق","07:45","08:15"],
+    ["گردگیری میزها و مانیتورها","نظافت اتاق","08:15","09:00"],
+    ["گردگیری تلفن و کیبورد","نظافت اتاق","09:00","09:30"],
+    ["نظافت کمدها و کشوها","نظافت اتاق","09:30","10:00"]
+  ],
+  qc_staff: [
+    ["بررسی گزارش QC روز قبل","تحلیل","08:00","08:20"],
+    ["استخراج اولویت بازرسی روز","برنامه‌ریزی","08:20","08:30"],
+    ["بازرسی میدانی ساختمان ناهید","بازرسی میدانی","08:30","09:30"],
+    ["ثبت عکس و مستندات","ثبت شواهد","09:30","09:50"],
+    ["اعلام فوری موارد بحرانی","اعلام بحرانی","09:50","10:00"],
+    ["بازرسی میدانی ساختمان پردیس","بازرسی میدانی","10:00","11:00"],
+    ["بازرسی مجدد موارد اصلاح‌شده","بازرسی مجدد","11:00","11:30"],
+    ["بازرسی سرویس‌های پرتردد","بازرسی سرویس","11:30","12:00"],
+    ["بازرسی آشپزخانه و رستوران","بازرسی ویژه","12:00","12:30"],
+    ["بازرسی سرزده عصرگاهی","بازرسی سرزده","13:30","14:00"],
+    ["بازرسی میدانی قبادیان و ارمغان","بازرسی میدانی","14:00","15:00"],
+    ["بازرسی مجدد دوم","بازرسی مجدد","15:00","15:30"],
+    ["ثبت امتیاز در سامانه","ثبت امتیاز","15:30","16:00"],
+    ["تحلیل موارد تکرارشونده","تحلیل","16:00","16:30"],
+    ["تهیه گزارش روزانه","گزارش‌دهی","16:30","17:00"],
+    ["ارسال گزارش به مدیر","ارسال گزارش","17:00","17:15"],
+    ["ممیزی کالیبراسیون ابزار","ممیزی","17:15","17:30"],
+    ["به‌روزرسانی چک‌لیست‌ها","به‌روزرسانی","17:30","17:45"],
+    ["بررسی صحت بازرسی‌های قبلی","بازبینی","17:45","18:00"],
+    ["ثبت KPI هفتگی QC","KPI","18:00","18:15"],
+    ["هماهنگی بازرسی فردا","هماهنگی","18:15","18:30"],
+    ["جلسه بازخورد با سرپرستان","جلسه","18:30","19:00"]
+  ],
+  supervisor: [
+    ["کنترل حضور و غیاب پرسنل صبح","کنترل حضور","06:00","06:15"],
+    ["تخصیص وظایف به پرسنل","کنترل حضور","06:15","06:30"],
+    ["بررسی جایگزینی نیروهای غایب","کنترل حضور","06:30","06:45"],
+    ["بازدید قبل از اداری لابی و سرویس","بازدید صبح","06:45","07:15"],
+    ["کنترل آماده‌سازی صبحانه","کنترل عملیات","07:15","07:45"],
+    ["نظارت بر توزیع صبحانه","نظارت","07:45","08:30"],
+    ["بازرسی کیفیت سرویس‌ها","بازرسی میدانی","08:30","09:00"],
+    ["ثبت عدم انطباق‌های صبح","پیگیری","09:00","09:30"],
+    ["بازدید آشپزخانه و آبدارخانه","بازرسی میدانی","09:30","10:00"],
+    ["کنترل موجودی مواد مصرفی","کنترل انبار","10:00","10:30"],
+    ["پاسخ به درخواست‌های واحدها","پاسخگویی","10:30","11:00"],
+    ["کنترل کیفیت میوه","کنترل کیفیت","11:00","11:30"],
+    ["نظارت بر دم کردن و توزیع چای","نظارت","11:30","12:00"],
+    ["کنترل آمادگی ناهار","کنترل عملیات","12:00","12:30"],
+    ["نظارت بر توزیع ناهار","نظارت","12:30","14:00"],
+    ["بازرسی سرویس‌ها پس از ناهار","بازرسی میدانی","14:00","14:30"],
+    ["ثبت عدم انطباق‌های عصر","پیگیری","14:30","15:00"],
+    ["برنامه‌ریزی وظایف شیفت شب","برنامه‌ریزی","15:00","15:30"],
+    ["تحویل و تحول شیفت","تحویل شیفت","15:30","16:00"],
+    ["بازدید میدانی عصرگاهی","بازرسی میدانی","16:00","16:30"],
+    ["کنترل کار پرسنل شیفت عصر","نظارت","16:30","17:00"],
+    ["پیگیری اصلاح عدم انطباق‌ها","پیگیری","17:00","17:30"],
+    ["کنترل نهایی لابی و ورودی","بازرسی نهایی","17:30","17:45"],
+    ["ثبت گزارش روزانه","گزارش‌دهی","17:45","18:00"]
+  ],
+  support_manager: [
+    ["بررسی داشبورد مدیریتی","داشبورد","08:30","09:00"],
+    ["بررسی گزارش عملکرد روز قبل","بررسی گزارش","09:00","09:30"],
+    ["جلسه با مسئول تشریفات","جلسه هماهنگی","09:30","10:15"],
+    ["بررسی KPI ماهانه سازمان","KPI","10:15","11:15"],
+    ["تصویب اقدامات راهبردی","تصویب","11:15","11:45"],
+    ["جلسه با مدیران ارشد","جلسه ارشد","14:00","15:00"],
+    ["بررسی و تصویب قراردادها","قرارداد","15:00","16:00"],
+    ["تصویب بودجه ماهانه","بودجه","16:00","16:30"],
+    ["ارزیابی عملکرد تیم مدیریتی","ارزیابی","16:30","17:00"],
+    ["تدوین گزارش راهبردی","گزارش راهبردی","17:00","17:30"]
+  ]
+};
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۷: ساختمان‌ها
+   ═══════════════════════════════════════════════════════════ */
+const BUILDINGS = [
+  {id:1, name:"ساختمان ناهید", area:8500, staff:120, restrooms:18, floors:10},
+  {id:2, name:"ساختمان ارمغان", area:6200, staff:85, restrooms:12, floors:8},
+  {id:3, name:"ساختمان قبادیان", area:5800, staff:70, restrooms:10, floors:7},
+  {id:4, name:"ساختمان پردیس", area:7400, staff:95, restrooms:14, floors:9},
+  {id:5, name:"ساختمان مشهد", area:4800, staff:60, restrooms:8, floors:6},
+  {id:6, name:"ساختمان PSP", area:3200, staff:40, restrooms:6, floors:4}
+];
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۸: چک‌لیست‌ها
+   ═══════════════════════════════════════════════════════════ */
+function C(c,t,cr,w){return{code:c,text:t,critical:!!cr,weight:w}}
+function mk(p,arr){return arr.map((x,i)=>C(p+String(i+1).padStart(2,'0'),x[0],x[1],x[2]))}
+
+const SPACES = {
+  restroom:{name:"🚻 سرویس بهداشتی",items:mk("R",[
+    ["عدم وجود بوی نامطبوع",1,5],["تمیزی کاسه توالت فرنگی",1,5],["تمیزی توالت ایرانی",1,4],
+    ["تمیزی اورینال",0,3],["تمیزی روشویی و شیرآلات",0,3],["عدم رسوب و جرم روی شیرها",0,3],
+    ["تمیزی آینه بدون لکه",0,2],["تمیزی کف و خشک بودن",1,4],["عدم وجود آب انباشته",1,4],
+    ["موجود بودن صابون مایع",1,4],["موجود بودن دستمال کاغذی",1,3],["موجود بودن خوش‌بوکننده",0,2],
+    ["سطل زباله بدون سرریز",1,3],["کیسه زباله تعویض شده",0,2],["تمیزی دستگیره درب",0,2],
+    ["تمیزی کلید برق",0,2],["تمیزی دیوارها",0,3],["تمیزی درب و پارتیشن",0,2],
+    ["تمیزی چوب‌لباسی",0,2],["تمیزی تایل‌های سقف",0,2],["فعال بودن هواکش",1,3],
+    ["تمیزی سیفون",0,2],["عدم وجود نشتی آب",0,3],["تمیزی لامپ‌ها",0,2],
+    ["روشنایی کافی",0,2],["تمیزی قرنیز",0,2],["مرتب بودن تجهیزات",0,2],
+    ["ثبت چک‌لیست روزانه",0,3],["عدم وجود حشره یا آفت",1,4],["دسترسی آزاد و ایمن",0,2],
+    ["تمیزی پریز برق",0,1],["عدم وجود وسایل شخصی",0,1],["فشار مناسب آب",0,2],
+    ["دمای مناسب آب گرم",0,2],["تخلیه صحیح فاضلاب",0,2]
+  ])},
+  office:{name:"🏢 فضای اداری",items:mk("O",[
+    ["تمیزی سطح میزها",0,4],["عدم وجود گرد روی میز",0,3],["تمیزی مانیتور و کیبورد",0,2],
+    ["تمیزی ماوس و پد",0,2],["تمیزی تلفن",0,2],["تمیزی صندلی‌ها",0,3],
+    ["تمیزی پارتیشن‌ها",0,3],["عدم اثر انگشت شیشه",0,2],["تمیزی کمدها",0,3],
+    ["تمیزی کشوها",0,2],["تمیزی کف و موکت",1,4],["جاروکشی کامل",0,3],
+    ["طی‌کشی کف سخت",0,3],["تمیزی قرنیز",0,2],["عدم خرده غذا",1,4],
+    ["سطل تخلیه شده",1,3],["کیسه تعویض شده",0,2],["تمیزی رومیزی",0,2],
+    ["تمیزی پریز و کلید",0,1],["تمیزی درب",0,2],["تمیزی لبه پنجره",0,2],
+    ["تمیزی تابلو",0,2],["مرتب بودن کابل‌ها",0,2],["تمیزی پرینتر",0,2],
+    ["تمیزی کولر/فن",0,2],["عدم زباله زیر میز",0,3],["تمیزی لامپ‌ها",0,1],
+    ["تمیزی دیوار",0,2],["عدم جابجایی وسایل",1,3],["ثبت چک‌لیست",0,3],
+    ["مرتب بودن صندلی",0,2],["تمیزی زیر میز",0,2],["تمیزی لامپ سقف",0,1],
+    ["نظم فایل‌ها",0,2],["دسترسی ایمن پریز",0,2]
+  ])},
+  meeting:{name:"📊 اتاق جلسات",items:mk("M",[
+    ["تمیزی میز جلسه",0,4],["عدم گرد میز",0,3],["تمیزی صندلی‌ها",0,3],
+    ["مرتب بودن صندلی",0,2],["تمیزی شیشه و پنجره",0,3],["تمیزی کف",1,4],
+    ["تمیزی پرده",0,2],["تمیزی پروژکتور",1,3],["تست سیستم صوتی",1,3],
+    ["تمیزی وایت‌برد",0,2],["ماژیک موجود",0,2],["تمیزی کنفرانس",0,2],
+    ["تنظیم دما",0,2],["تمیزی لامپ‌ها",0,2],["ظروف پذیرایی تمیز",1,4],
+    ["لیوان و فنجان",0,3],["آب معدنی موجود",0,2],["تنقلات موجود",0,2],
+    ["دستمال کاغذی",0,2],["زباله تخلیه",1,3],["تمیزی دیوار",0,2],
+    ["تمیزی درب",0,2],["مرتب کابل",0,2],["تمیزی رومیزی",0,2],
+    ["بازچینی بعد",1,3],["گلدان تمیز",0,1],["تمیزی تابلو",0,1],
+    ["کلید و پریز",0,1],["عدم وسایل اضافی",0,2],["ثبت چک‌لیست",0,3],
+    ["نظافت زیر میز",0,2],["پاک از لک",0,2],["تست میکروفون",1,2],
+    ["کارکرد پرده برقی",0,2],["لیزر پوینتر",0,1]
+  ])},
+  lobby:{name:"🚪 لابی و ورودی",items:mk("L",[
+    ["تمیزی شیشه ورودی",0,4],["عدم اثر انگشت شیشه",0,3],["تمیزی کف لابی",1,5],
+    ["براق بودن کف",0,3],["تمیزی میز پذیرش",0,3],["مرتب میز پذیرش",0,2],
+    ["تمیزی صندلی",0,3],["تمیزی مبل",0,3],["تمیزی گلدان",0,2],
+    ["آبیاری گلدان",0,1],["تمیزی تابلو",0,2],["تمیزی آسانسور",1,4],
+    ["تمیزی درب آسانسور",0,2],["عدم اثر دست",0,2],["تمیزی پله برقی",0,2],
+    ["تمیزی راه‌پله",0,3],["تمیزی نرده",0,2],["تمیزی سطل",0,3],
+    ["تخلیه سطل",1,3],["تمیزی فرش",0,3],["تمیزی پادری",0,2],
+    ["تمیزی لامپ",0,2],["روشنایی کافی",0,2],["تمیزی دوربین",0,1],
+    ["کلید و پریز",0,1],["تمیزی درب ورودی",0,2],["تمیزی دیوار",0,2],
+    ["عدم زباله",1,3],["مرتب اعلانات",0,1],["ثبت چک‌لیست",0,2],
+    ["سقف کاذب",0,1],["تمیزی قرنیز",0,1],["اعلام حریق",1,2],
+    ["تمیزی نیمکت",0,2],["عدم بروشور رهاشده",0,1]
+  ])},
+  pantry:{name:"☕ آبدارخانه",items:mk("P",[
+    ["تمیزی سطح سرو",1,4],["خشکی کانتر",0,3],["تمیزی سینک",1,4],
+    ["عدم رسوب شیر",0,3],["تمیزی یخچال",0,3],["عدم بوی یخچال",1,3],
+    ["عدم باقی‌مانده غذا",1,4],["تمیزی ماکروویو",0,3],["تمیزی کابینت",0,3],
+    ["مرتب کابینت",0,2],["تمیزی ظروف",1,4],["خشکی لیوان",0,3],
+    ["تمیزی سماور",0,3],["عدم رسوب کتری",0,2],["تمیزی سطل",1,3],
+    ["تخلیه سطل",1,3],["تمیزی کف",1,4],["خشکی کف",0,3],
+    ["بوی مطبوع",0,2],["موجودی اقلام",0,3],["مرتب قفسه",0,2],
+    ["ماشین چای",0,2],["قهوه‌ساز",0,2],["آبسردکن",0,2],
+    ["تمیزی دیوار",0,2],["تمیزی لامپ",0,1],["تمیزی کلید",0,1],
+    ["مرتب حوله",0,2],["عدم حشره",1,3],["ثبت چک‌لیست",0,3],
+    ["تمیزی قرنیز",0,1],["درب یخچال",0,2],["قند و شکر",0,2],
+    ["چای و قهوه",0,2],["کارکرد آبسردکن",1,2]
+  ])},
+  restaurant:{name:"🍽️ سالن غذا",items:mk("D",[
+    ["تمیزی میزها",1,4],["پاک از غذا",1,4],["تمیزی صندلی",0,3],
+    ["مرتب صندلی",0,2],["تمیزی کف",1,4],["عدم خرده غذا",1,4],
+    ["تفکیک مسیر ظروف",1,4],["تمیزی سطح سرو",1,4],["تمیزی ظروف سرو",1,4],
+    ["عدم چربی ظرف",1,4],["مرتب سلف",0,3],["برچسب غذاها",0,3],
+    ["تمیزی سطل",0,3],["عدم سرریز",1,3],["تهویه",0,2],
+    ["عدم بو",0,2],["روشنایی",0,2],["تمیزی خط سرو",0,3],
+    ["ماکروویو",0,3],["تمیزی سینک",1,4],["عدم پسماند سینک",1,4],
+    ["PPE کارکنان",1,5],["یونیفرم تمیز",0,3],["ماشین ظرفشویی",0,3],
+    ["یخچال نمایشی",0,3],["تمیزی دیوار",0,2],["تمیزی لامپ",0,1],
+    ["تمیزی قرنیز",0,2],["درب و پنجره",0,2],["ثبت چک‌لیست",0,3],
+    ["مرتب میزها",0,2],["تمیزی زیر میز",0,2],["قاشق و چنگال",0,3],
+    ["دستمال سفره",0,2],["تمیزی سینی‌ها",0,2]
+  ])},
+  parking:{name:"🚗 پارکینگ",items:mk("K",[
+    ["تمیزی مسیر اصلی",1,5],["عدم زباله",1,4],["تمیزی رمپ",0,3],
+    ["عدم لکه روغن",0,3],["تمیزی دیوار",0,3],["تمیزی ستون",0,3],
+    ["تمیزی آسانسور",0,3],["تمیزی درب آسانسور",0,2],["تمیزی سطل",0,3],
+    ["تخلیه سطل",1,3],["علائم ایمنی",0,2],["خوانا علائم",0,2],
+    ["خط‌کشی",0,2],["نوار مشکی",0,2],["تمیزی لامپ",0,2],
+    ["روشنایی کافی",0,3],["راه‌پله",0,3],["پله فرار",0,2],
+    ["لابی آسانسور",0,2],["درب ورودی",0,2],["کپسول آتش‌نشانی",0,1],
+    ["دریچه اگزاست",0,2],["تمیزی سقف",0,2],["عدم تجمع آب",0,3],
+    ["پشت‌بام",0,2],["تمیزی نرده",0,2],["تمیزی دوربین",0,1],
+    ["عدم حشره",0,2],["ایمنی مسیر",0,3],["ثبت چک‌لیست",0,2],
+    ["تمیزی تابلو",0,1],["تمیزی آسفالت",0,2],["دریچه تهویه",0,2],
+    ["شارژ خودرو",0,2],["عدم آب‌گرفتگی",1,3]
+  ])},
+  gym:{name:"💪 باشگاه",items:mk("G",[
+    ["تمیزی کف",1,5],["خشکی کف",1,4],["ایمنی کف",1,4],
+    ["تمیزی تجهیزات",1,4],["پاک نقاط تماس",1,5],["تشک‌ها",0,3],
+    ["دمبل و هالتر",0,3],["تردمیل",0,3],["دوچرخه",0,3],
+    ["بدنسازی",0,3],["تهویه",1,3],["عدم بو",1,4],
+    ["دوش‌ها",1,4],["سرویس",1,4],["رختکن",0,3],
+    ["لاکرها",0,2],["جداسازی حوله",1,5],["آینه",0,2],
+    ["مایع ضدعفونی",0,3],["سطل",0,3],["تخلیه سطل",1,3],
+    ["تمیزی دیوار",0,2],["تمیزی لامپ",0,1],["تمیزی درب",0,2],
+    ["مرتب تجهیزات",0,3],["تمیزی کولر",0,2],["آبسردکن",0,2],
+    ["تمیزی قرنیز",0,1],["عدم وسایل شخصی",0,2],["ثبت چک‌لیست",0,3],
+    ["تمیزی سقف",0,1],["ایمنی برق",0,2],["کارکرد ترازو",0,1],
+    ["تمیزی حوله",0,2],["مواد ضدعفونی",0,2]
+  ])},
+  kids:{name:"🧸 اتاق کودک",items:mk("C",[
+    ["تمیزی کف",1,5],["خشکی کف",1,4],["عدم جسم خطرناک",1,5],
+    ["تمیزی سطوح",1,4],["ضدعفونی سطوح",1,5],["شسته اسباب‌بازی",1,4],
+    ["سالم اسباب‌بازی",0,3],["قفل مواد شیمیایی",1,5],["دور از دسترس",1,5],
+    ["صفر زباله",1,4],["صفر پسماند غذا",1,5],["تهویه فعال",0,3],
+    ["تمیزی مبلمان",0,3],["سلامت مبلمان",0,2],["تشک",0,3],
+    ["تمیزی پرده",0,2],["اسباب‌بازی چوبی",0,2],["تمیزی کتاب",0,2],
+    ["میز کودک",0,3],["تمیزی کمد",0,2],["تمیزی لامپ",0,1],
+    ["نور کافی",0,2],["تمیزی درب",0,2],["تمیزی دیوار",0,2],
+    ["تمیزی قرنیز",0,1],["تمیزی سطل",0,3],["تخلیه سطل",1,3],
+    ["عدم حشره",1,4],["چک‌لیست پایان",0,3],["ایمنی پریز",1,3],
+    ["تمیزی سقف",0,1],["ایمنی پنجره",1,3],["ایمنی گوشه تیز",1,3],
+    ["وسایل نقاشی",0,2],["سلامت کتاب‌ها",0,1]
+  ])},
+  outdoor:{name:"🌳 محوطه",items:mk("U",[
+    ["مسیرها",1,4],["عدم زباله",1,4],["ورودی",1,4],
+    ["پیاده‌رو",0,3],["آبیاری",0,3],["هرس گیاهان",0,2],
+    ["گلدان‌ها",0,2],["نیمکت",0,3],["چراغ‌ها",0,2],
+    ["روشنایی کافی",0,3],["تابلو",0,2],["نرده",0,2],
+    ["آبنما",0,2],["پارکینگ مهمان",0,3],["سطل",0,3],
+    ["تخلیه سطل",1,3],["عدم خاک",0,2],["تمیزی دیوار",0,2],
+    ["عدم نخاله",0,3],["ایمنی مسیر",0,3],["دریچه فاضلاب",0,2],
+    ["عدم آب‌گرفتگی",0,3],["فضای دوچرخه",0,2],["فضای سیگار",0,3],
+    ["خالی زیرسیگاری",0,3],["تیر چراغ",0,1],["حصار",0,2],
+    ["عدم حشره",0,3],["ثبت چک‌لیست",0,2],["اعلانات",0,1],
+    ["فضای انتظار",0,2],["مرتب محوطه",0,2],["روشنایی محوطه",0,2],
+    ["فلاورباکس",0,2],["عدم آب گلدان",0,1]
+  ])},
+  kitchen:{name:"👨‍🍳 آشپزخانه",items:mk("Z",[
+    ["سطح کار",1,5],["ضدعفونی سطوح",1,5],["اجاق",1,4],
+    ["هود",1,4],["سینک",1,4],["یخچال صنعتی",1,4],
+    ["دمای یخچال",1,4],["فریزر",1,4],["ماشین ظرفشویی",0,3],
+    ["ظروف",1,4],["جداسازی خام/پخته",1,5],["برچسب غذا",1,4],
+    ["تمیزی کف",1,4],["خشکی کف",0,3],["تمیزی دیوار",0,3],
+    ["کابینت",0,3],["مرتب کابینت",0,2],["سطل",1,3],
+    ["تفکیک پسماند",1,4],["قفسه",0,3],["تهویه",1,3],
+    ["PPE",1,5],["بهداشت فردی",1,5],["تمیزی لباس",0,3],
+    ["مواد شوینده",0,3],["مخازن",0,3],["تمیزی لامپ",0,1],
+    ["عدم حشره",1,5],["تمیزی درب",0,2],["ثبت چک‌لیست",0,3],
+    ["تمیزی سقف",0,1],["ایمنی گاز",1,5],["دمای فریزر",1,3],
+    ["تمیزی سینی",0,3],["کارکرد هود",1,3]
+  ])},
+  stairs:{name:"🪜 راه‌پله و آسانسور",items:mk("S",[
+    ["پله‌ها",1,4],["پاگرد",1,4],["نرده",0,3],
+    ["دستگیره",0,3],["دیوار",0,3],["شیشه",0,2],
+    ["قرنیز",0,2],["لامپ",0,2],["روشنایی",0,3],
+    ["عدم زباله",1,3],["سطل",0,2],["تخلیه سطل",1,3],
+    ["درب آسانسور",0,3],["کابین",1,4],["عدم اثر دست",0,3],
+    ["آینه",0,2],["کف آسانسور",1,3],["سقف آسانسور",0,2],
+    ["پنل دکمه",0,3],["کارکرد آسانسور",1,4],["پله فرار",0,3],
+    ["نرده فرار",0,2],["درب اضطراری",0,2],["خوانا علائم",0,2],
+    ["تابلو",0,2],["کلید",0,1],["عدم وسایل اضافی",0,2],
+    ["ایمنی مسیر",0,3],["ثبت چک‌لیست",0,2],["پاگرد دوم",0,3],
+    ["تمیزی سقف",0,1],["کف راهرو",0,3],["چراغ اضطراری",1,2],
+    ["شیشه راه‌پله",0,1],["درب اضطراری کارکرد",1,2]
+  ])},
+  server:{name:"🖥️ اتاق سرور",items:mk("V",[
+    ["تمیزی کف",1,4],["عدم گرد رک",1,4],["کابل‌ها",0,3],
+    ["مرتب کابل",0,3],["تهویه",1,4],["دمای اتاق",1,5],
+    ["رطوبت",1,3],["کولر",1,5],["عدم گرد سرور",1,4],
+    ["تمیزی درب",0,2],["دسترسی کنترل",1,4],["ثبت لاگ ورود",0,3],
+    ["اعلام حریق",1,5],["اطفای حریق",1,5],["تمیزی پنجره",0,2],
+    ["تمیزی سقف",0,2],["عدم آب‌گرفتگی",1,4],["UPS فعال",1,4],
+    ["اگزاست فعال",1,3],["روشنایی",0,2],["تمیزی تجهیزات",0,3],
+    ["عدم وسایل اضافی",0,3],["رک خالی",0,2],["نظم تجهیزات",0,3],
+    ["برچسب پورت",0,2],["ثبت چک‌لیست",0,3],["صندلی",0,1],
+    ["میز کار",0,2],["دستمال مخصوص",0,2],["ممنوعیت غذا",0,4],
+    ["پریز برق",0,2],["سقف کاذب",0,2],["دیوار",0,2],
+    ["ایمنی درب",1,3],["مانیتورینگ",1,2]
+  ])},
+  warehouse:{name:"📦 انبار",items:mk("W",[
+    ["کف",1,4],["مرتب قفسه",1,3],["تمیزی قفسه",0,3],
+    ["برچسب اقلام",0,3],["تفکیک اقلام",0,3],["دسترسی ایمن",1,3],
+    ["عدم گرد",0,2],["سقف",0,1],["دیوار",0,2],
+    ["روشنایی",1,3],["تهویه",0,2],["عدم بو",0,2],
+    ["درب",0,2],["قفل انبار",1,4],["لاگ ورود",0,3],
+    ["کپسول",1,4],["عدم حشره",1,4],["سطل",0,2],
+    ["تخلیه سطل",0,2],["رطوبت",1,3],["دمای انبار",0,2],
+    ["نظم چیدمان",0,3],["اقلام معیوب",0,2],["ثبت موجودی",0,3],
+    ["ترولی",0,2],["پالت",0,2],["ایمنی برق",1,3],
+    ["سیم لخت",1,4],["اعلام سرقت",1,3],["دسترسی آزاد",0,3],
+    ["اعلانات",0,1],["ثبت چک‌لیست",0,3],["نوشت‌افزار",0,2],
+    ["میز",0,1],["ترازو",0,2]
+  ])},
+  security:{name:"🛡️ نگهبانی",items:mk("Y",[
+    ["کف",0,4],["میز",0,3],["مرتب اسناد",0,3],
+    ["مانیتورها",0,3],["دوربین‌ها",1,5],["اعلام حریق",1,5],
+    ["ثبت ورود",0,4],["کارت شناسایی",0,3],["یونیفرم",0,2],
+    ["صندلی",0,2],["دیوار",0,2],["درب",0,2],
+    ["روشنایی",0,3],["تهویه",0,2],["عدم بو",0,2],
+    ["سطل",0,2],["تلفن",0,2],["بی‌سیم",1,3],
+    ["دفتر ثبت",0,3],["ثبت تردد",1,4],["پنجره",0,2],
+    ["چراغ قوه",0,2],["کلید اضطراری",1,4],["تماس اضطراری",1,3],
+    ["کپسول",1,4],["اعلام سرقت",1,4],["لاگ رویدادها",0,3],
+    ["سقف",0,1],["لامپ",0,1],["ایمنی برق",1,3],
+    ["فکس",0,2],["کارت‌خوان",0,3],["مهر و امضا",0,3],
+    ["قفسه",0,2],["دزدگیر",1,4]
+  ])},
+  training:{name:"🎓 کلاس",items:mk("T",[
+    ["کف",1,4],["صندلی",0,3],["مرتب صندلی",0,3],
+    ["میز",0,3],["وایت‌برد",0,3],["ماژیک",0,2],
+    ["پروژکتور",1,4],["سیستم صوتی",1,4],["میکروفون",0,3],
+    ["پرده",0,2],["دما",0,3],["روشنایی",0,3],
+    ["شیشه",0,2],["دیوار",0,2],["درب",0,2],
+    ["سطل",0,2],["تخلیه سطل",1,2],["ظروف پذیرایی",0,3],
+    ["آب معدنی",0,2],["لیوان",0,3],["تنقلات",0,2],
+    ["دستمال",0,2],["لامپ",0,1],["قرنیز",0,1],
+    ["تهویه",1,3],["صندلی مدرس",0,2],["کابل‌ها",0,2],
+    ["چیدمان جلسه",0,3],["بازچینی",1,3],["ثبت چک‌لیست",0,3],
+    ["تست ضبط",0,2],["سقف",0,1],["رومیزی",0,2],
+    ["ساعت کلاس",0,1],["لیزر پوینتر",0,2]
+  ])}
+};
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۹: وضعیت
+   ═══════════════════════════════════════════════════════════ */
+const LK = {
+  auth: 'hamin_auth',
+  deviceId: 'hamin_device_id',
+  tasks: 'hamin_tasks',
+  ncrs: 'hamin_ncrs',
+  ins: 'hamin_ins',
+  att: 'hamin_att',
+  theme: 'hamin_theme',
+  syncUrl: 'hamin_sync_url',
+  lastSync: 'hamin_last_sync',
+  pending: 'hamin_pending'
+};
+
+// ⚠️ آدرس سرور خود را اینجا قرار دهید (اختیاری)
+// اگر این مقدار پر باشد، همه کاربران بدون تنظیم دستی به سرور وصل می‌شوند
+const DEFAULT_SYNC_URL = '';
+
+let CU = null;
+let ALL_TASKS = [];
+let FILTER = 'all', SEARCH = '';
+let T_FILTER = 'all', T_SEARCH = '';
+let NCRS = [], NCR_F = 'all';
+let CK = [], R = {}, BID = null, SK = null, START = null, TID = null;
+let MANUAL_TAB = null;
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۰: توابع کمکی
+   ═══════════════════════════════════════════════════════════ */
+function toFa(n){return String(n).replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[d])}
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function load(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){console.error(e)}}
+function uid(p){return (p||'id')+'_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,6)}
+function today(){const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+function nowISO(){return new Date().toISOString()}
+function hhmmss(iso,sec){if(!iso) return '—';try{return toFa(String(iso).substring(11, sec?19:16))}catch(e){return '—'}}
+function durText(s,e){
+  if(!s) return '—';
+  const end = e ? new Date(e) : new Date();
+  const sec = Math.max(0, Math.floor((end - new Date(s))/1000));
+  const h = Math.floor(sec/3600), m = Math.floor((sec%3600)/60), ss = sec%60;
+  const p = [];
+  if(h>0) p.push(toFa(h)+'س');
+  if(m>0) p.push(toFa(m)+'د');
+  p.push(toFa(ss)+'ث');
+  return p.join(' ');
+}
+function toast(msg,type){
+  const t = document.getElementById('toast');
+  t.className = 'toast '+(type||'');
+  t.textContent = msg;
+  requestAnimationFrame(()=>t.classList.add('show'));
+  setTimeout(()=>t.classList.remove('show'), 2200);
+}
+function closeModal(){document.getElementById('modalBg').classList.remove('show')}
+function showModal(html){
+  document.getElementById('modalBody').innerHTML = html;
+  document.getElementById('modalBg').classList.add('show');
+}
+function printPage(){window.print()}
+function downloadCSV(filename, rows){
+  const csv = rows.map(r=>r.map(c=>{
+    c = String(c==null?'':c).replace(/"/g,'""');
+    return '"'+c+'"';
+  }).join(',')).join('\n');
+  const blob = new Blob(['\ufeff'+csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+}
+function getDeviceId(){
+  let id = localStorage.getItem(LK.deviceId);
+  if(!id){
+    id = 'dev_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2,8);
+    localStorage.setItem(LK.deviceId, id);
+  }
+  return id;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۱: راه‌اندازی
+   ═══════════════════════════════════════════════════════════ */
+function init(){
+  const theme = localStorage.getItem(LK.theme) || 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  updateThemeBtn();
+  
+  // اگر آدرس پیش‌فرض تنظیم شده و کاربر تنظیم نکرده، اعمال شود
+  if(DEFAULT_SYNC_URL && !localStorage.getItem(LK.syncUrl)){
+    localStorage.setItem(LK.syncUrl, DEFAULT_SYNC_URL);
+  }
+  
+  renderRoleGrid();
+  
+  const auth = load(LK.auth);
+  if(auth && auth.role && ROLES[auth.role]){
+    CU = {role: auth.role, ...ROLES[auth.role]};
+    enterApp();
+    return;
+  }
+}
+
+function renderRoleGrid(){
+  const grid = document.getElementById('roleGrid');
+  grid.innerHTML = Object.keys(ROLES).map(roleKey => {
+    const r = ROLES[roleKey];
+    return `<button class="role-btn" onclick="doLogin('${roleKey}')">
+      <span class="ic">${r.icon}</span>
+      <span class="tx">
+        <div class="tt">${r.label}</div>
+        <div class="sb">${r.desc}</div>
+      </span>
+    </button>`;
+  }).join('');
+}
+
+function doLogin(roleKey){
+  const r = ROLES[roleKey];
+  if(!r){ toast('سمت نامعتبر', 'err'); return; }
+  CU = {role: roleKey, ...r};
+  save(LK.auth, {role: roleKey});
+  enterApp();
+}
+
+function logout(){
+  if(!confirm('خروج از سیستم؟ داده‌های محلی حفظ می‌شوند.')) return;
+  localStorage.removeItem(LK.auth);
+  location.reload();
+}
+
+function enterApp(){
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appHeader').classList.add('active');
+  document.getElementById('main').classList.add('active');
+  document.getElementById('bottomNav').classList.add('active');
+  
+  document.getElementById('hTitle').textContent = 'هامین';
+  document.getElementById('hSub').textContent = CU.label;
+  document.getElementById('brandIcon').textContent = 'ه';
+  
+  ensureTodayTasks();
+  buildNav();
+  navigate('dashboard');
+  updateSyncBanner();
+}
+
+function updateThemeBtn(){
+  const t = document.documentElement.getAttribute('data-theme');
+  const el = document.getElementById('themeBtn');
+  if(el) el.textContent = t==='dark'?'☀️':'🌙';
+}
+function toggleTheme(){
+  const cur = document.documentElement.getAttribute('data-theme');
+  const nxt = cur==='light'?'dark':'light';
+  document.documentElement.setAttribute('data-theme', nxt);
+  localStorage.setItem(LK.theme, nxt);
+  updateThemeBtn();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۲: منو و ناوبری
+   ═══════════════════════════════════════════════════════════ */
+function buildNav(){
+  const pages = CU.pages || ['dashboard'];
+  const selected = NAV_ORDER.filter(p=>pages.includes(p)).slice(0,5);
+  const nav = document.getElementById('bottomNav');
+  nav.innerHTML = selected.map(p=>{
+    const [ic,lb] = NAV_ITEMS[p];
+    return `<button data-p="${p}" onclick="navigate('${p}')"><span class="ico">${ic}</span><span>${lb}</span></button>`;
+  }).join('');
+}
+
+function openMenu(){
+  const pages = CU.pages || ['dashboard'];
+  const html = '<h3>📋 منوی دسترسی <button class="close" onclick="closeModal()">✕</button></h3>' +
+    '<div class="role-grid">' +
+    pages.map(p => {
+      const [ic, lb] = NAV_ITEMS[p];
+      return `<button class="role-btn" onclick="navigate('${p}'); closeModal()">
+        <span class="ic">${ic}</span>
+        <span class="tx"><div class="tt">${lb}</div></span>
+      </button>`;
+    }).join('') +
+    '</div>' +
+    '<div style="text-align:center;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);font-size:10px;color:var(--text-3);font-weight:700">' +
+    'هامین — نسخه ۵.۰' +
+    '</div>';
+  showModal(html);
+}
+
+function navigate(page){
+  const pages = CU.pages || ['dashboard'];
+  if(!pages.includes(page)){ toast('دسترسی غیرمجاز', 'err'); return; }
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  const sec = document.getElementById('sec-'+page);
+  if(sec) sec.classList.add('active');
+  document.querySelectorAll('.bottom-nav button').forEach(b=>b.classList.toggle('active', b.dataset.p===page));
+  window.scrollTo({top:0, behavior:'smooth'});
+  
+  if(page==='dashboard' || page==='tasks') loadTasks();
+  if(page==='inspection') initInspection();
+  if(page==='ncr') loadNCRs();
+  if(page==='attendance') loadAttendance();
+  if(page==='manual') loadManuals();
+  if(page==='reports') loadReports();
+  if(page==='team') loadTeam();
+  if(page==='buildings') loadBuildings();
+  if(page==='settings') loadSettings();
+  if(page==='dashboard') renderWelcome();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۳: وظایف
+   ═══════════════════════════════════════════════════════════ */
+function ensureTodayTasks(){
+  const todayStr = today();
+  const deviceId = getDeviceId();
+  let stored = load(LK.tasks) || {};
+  
+  if(stored.date !== todayStr) stored = {date: todayStr, byDevice: {}};
+  if(!stored.byDevice) stored.byDevice = {};
+  
+  const key = deviceId + '::' + CU.role;
+  if(!stored.byDevice[key] || !stored.byDevice[key].length){
+    const tasks = TASKS_BY_ROLE[CU.role] || [];
+    stored.byDevice[key] = tasks.map(([title,group,start,end])=>{
+      let type = 'daily';
+      if(group.includes('هفتگی') || group.includes('ماهانه')) type = 'ppm';
+      return {
+        id: uid('t'),
+        title, group, type,
+        date: todayStr,
+        scheduled_start: todayStr+'T'+start+':00',
+        scheduled_end: todayStr+'T'+end+':00',
+        started_at: null, completed_at: null, status: 'pending',
+        device_id: deviceId, role: CU.role, role_label: CU.label
+      };
+    });
+  }
+  save(LK.tasks, stored);
+}
+
+function getTasks(){
+  const stored = load(LK.tasks) || {date:today(), byDevice:{}};
+  if(stored.date !== today()){ ensureTodayTasks(); return getTasks(); }
+  const key = getDeviceId() + '::' + CU.role;
+  return (stored.byDevice[key] || []);
+}
+
+function saveTasks(tasks){
+  const stored = load(LK.tasks) || {date:today(), byDevice:{}};
+  const key = getDeviceId() + '::' + CU.role;
+  stored.byDevice[key] = tasks;
+  save(LK.tasks, stored);
+  markPending();
+}
+
+function loadTasks(){
+  ALL_TASKS = getTasks();
+  updateKPIs();
+  renderTasks(false);
+  renderTasks(true);
+  renderWelcome();
+}
+
+function updateKPIs(){
+  const t = ALL_TASKS.length;
+  const d = ALL_TASKS.filter(x=>x.status==='completed').length;
+  const r = ALL_TASKS.filter(x=>x.status==='in_progress').length;
+  const p = ALL_TASKS.filter(x=>x.status==='pending').length;
+  ['kT','tT'].forEach(id=>{const el=document.getElementById(id); if(el) el.textContent=toFa(t)});
+  ['kD','tD'].forEach(id=>{const el=document.getElementById(id); if(el) el.textContent=toFa(d)});
+  ['kR','tR'].forEach(id=>{const el=document.getElementById(id); if(el) el.textContent=toFa(r)});
+  ['kP','tP'].forEach(id=>{const el=document.getElementById(id); if(el) el.textContent=toFa(p)});
+}
+
+function setFilter(f){
+  FILTER = f;
+  document.querySelectorAll('#sec-dashboard .kpi').forEach((k,i)=>{k.classList.toggle('on', ['all','done','running','pending'][i]===f)});
+  renderTasks(false);
+}
+function setTFilter(f){
+  T_FILTER = f;
+  document.querySelectorAll('#sec-tasks .kpi').forEach((k,i)=>{k.classList.toggle('on', ['all','done','running','pending'][i]===f)});
+  renderTasks(true);
+}
+function applySearch(){ SEARCH = (document.getElementById('searchInput').value||'').trim().toLowerCase(); renderTasks(false); }
+function applyTSearch(){ T_SEARCH = (document.getElementById('tSearchInput').value||'').trim().toLowerCase(); renderTasks(true); }
+
+function getFiltered(forTasks){
+  let a = ALL_TASKS;
+  const f = forTasks ? T_FILTER : FILTER;
+  const s = forTasks ? T_SEARCH : SEARCH;
+  if(f==='done') a = a.filter(t=>t.status==='completed');
+  else if(f==='running') a = a.filter(t=>t.status==='in_progress');
+  else if(f==='pending') a = a.filter(t=>t.status==='pending');
+  if(s) a = a.filter(t=>(t.title||'').toLowerCase().includes(s) || (t.group||'').toLowerCase().includes(s));
+  return a;
+}
+
+function isTaskOverdue(t){
+  if(t.status==='completed') return false;
+  if(!t.scheduled_end) return false;
+  return new Date(t.scheduled_end) < new Date();
+}
+
+function renderTasks(forTasks){
+  const arr = getFiltered(forTasks);
+  const tbId = forTasks ? 'tTaskBody' : 'taskBody';
+  const titleId = forTasks ? 'tListTitle' : 'listTitle';
+  const f = forTasks ? T_FILTER : FILTER;
+  const lbl = {all:'همه', done:'تکمیل', running:'در حال', pending:'انتظار'}[f]||'';
+  const titleEl = document.getElementById(titleId);
+  if(titleEl) titleEl.textContent = '📋 ' + lbl + ' — ' + toFa(arr.length) + ' مورد';
+  const tb = document.getElementById(tbId);
+  if(!tb) return;
+  if(!arr.length){ tb.innerHTML = '<tr><td colspan="10" style="text-align:center;padding:16px;color:#8895A4">✨ موردی نیست</td></tr>'; return; }
+  tb.innerHTML = arr.map((t,i)=>{
+    const overdue = isTaskOverdue(t);
+    const cls = overdue?'overdue':(t.status==='completed'?'done':(t.status==='in_progress'?'active':''));
+    const stL = t.status==='completed'?'✓':(t.status==='in_progress'?'⏳':'○');
+    const stC = t.status==='completed'?'done':(t.status==='in_progress'?'running':'pending');
+    let dur = '—';
+    if(t.started_at){
+      if(t.completed_at) dur = durText(t.started_at, t.completed_at);
+      else dur = '<span data-live="'+t.started_at+'">⏱</span>';
+    }
+    let btn = '';
+    if(t.status==='pending') btn = '<button class="mini-btn start" data-id="'+t.id+'" data-a="start">▶</button>';
+    else if(t.status==='in_progress') btn = '<button class="mini-btn finish" data-id="'+t.id+'" data-a="finish">✓</button>';
+    return '<tr class="'+cls+'" data-id="'+t.id+'">'+
+      '<td>'+(i+1)+'</td>'+
+      '<td class="nm">'+esc(t.title)+(overdue?' 🚨':'')+'</td>'+
+      '<td>'+esc(t.group||'')+'</td>'+
+      '<td class="time">'+(t.scheduled_start?hhmmss(t.scheduled_start,false):'—')+'</td>'+
+      '<td class="time">'+(t.scheduled_end?hhmmss(t.scheduled_end,false):'—')+'</td>'+
+      '<td class="time">'+(t.started_at?hhmmss(t.started_at,true):'—')+'</td>'+
+      '<td class="time">'+(t.completed_at?hhmmss(t.completed_at,true):'—')+'</td>'+
+      '<td class="dur">'+dur+'</td>'+
+      '<td><span class="st '+stC+'">'+stL+'</span></td>'+
+      '<td>'+btn+'</td>'+
+    '</tr>';
+  }).join('');
+  
+  tb.querySelectorAll('tr[data-id]').forEach(tr=>{
+    tr.addEventListener('click', e=>{
+      if(e.target.closest('button')) return;
+      const tid = tr.dataset.id;
+      const task = ALL_TASKS.find(x=>x.id===tid);
+      if(task) showTaskDetails(task);
+    });
+  });
+  tb.querySelectorAll('button[data-id]').forEach(b=>{
+    b.addEventListener('click', e=>{
+      e.stopPropagation();
+      setTaskStatus(b.dataset.id, b.dataset.a==='start'?'in_progress':'completed');
+    });
+  });
+  
+  document.querySelectorAll('[data-live]').forEach(el=>{
+    const s = el.getAttribute('data-live');
+    const u = ()=>{
+      const sec = Math.floor((new Date()-new Date(s))/1000);
+      el.textContent='⏱'+toFa(Math.max(0,sec))+'ث';
+    };
+    u();
+    setInterval(u, 1000);
+  });
+}
+
+function showTaskDetails(t){
+  const stLbl = t.status==='completed'?'تکمیل':(t.status==='in_progress'?'در حال انجام':'در انتظار');
+  const overdue = isTaskOverdue(t);
+  showModal('<h3>جزئیات وظیفه <button class="close" onclick="closeModal()">✕</button></h3>'+
+    (overdue?'<div class="help-box" style="background:#FEF2F2;border-color:#DC2626;color:#991B1B;margin-bottom:8px"><strong>🚨 این وظیفه از زمان برنامه عقب افتاده است</strong></div>':'')+
+    '<div class="kv">'+
+    '<div class="k">عنوان:</div><div class="v">'+esc(t.title)+'</div>'+
+    '<div class="k">گروه:</div><div class="v">'+esc(t.group||'—')+'</div>'+
+    '<div class="k">نوع:</div><div class="v">'+(t.type==='ppm'?'🔄 PPM':'📅 روزانه')+'</div>'+
+    '<div class="k">وضعیت:</div><div class="v">'+stLbl+'</div>'+
+    '<div class="k">شروع برنامه:</div><div class="v">'+(t.scheduled_start?hhmmss(t.scheduled_start,true):'—')+'</div>'+
+    '<div class="k">پایان برنامه:</div><div class="v">'+(t.scheduled_end?hhmmss(t.scheduled_end,true):'—')+'</div>'+
+    '<div class="k">شروع واقعی:</div><div class="v">'+(t.started_at?hhmmss(t.started_at,true):'—')+'</div>'+
+    '<div class="k">پایان واقعی:</div><div class="v">'+(t.completed_at?hhmmss(t.completed_at,true):'—')+'</div>'+
+    '<div class="k">مدت اجرا:</div><div class="v" style="color:#FF7A00">'+(t.started_at?durText(t.started_at,t.completed_at):'—')+'</div>'+
+    '</div>'+
+    '<button class="btn orange full" onclick="closeModal()">بستن</button>');
+}
+
+function setTaskStatus(id, status){
+  const tasks = getTasks();
+  const t = tasks.find(x=>x.id===id);
+  if(!t) return;
+  const now = nowISO();
+  if(status==='in_progress'){ t.status='in_progress'; t.started_at=now; t.completed_at=null; }
+  else if(status==='completed'){ if(!t.started_at) t.started_at=now; t.status='completed'; t.completed_at=now; }
+  saveTasks(tasks);
+  toast(status==='completed'?'✓ تکمیل شد':'▶ شروع شد', status==='completed'?'ok':'warn');
+  loadTasks();
+}
+
+function exportTasksCSV(){
+  const rows = [['ردیف','عنوان','گروه','نوع','وضعیت','SLA','شروع برنامه','پایان برنامه','شروع واقعی','پایان واقعی','مدت']];
+  ALL_TASKS.forEach((t,i)=>{
+    const st = t.status==='completed'?'تکمیل':(t.status==='in_progress'?'در حال':'در انتظار');
+    const overdue = isTaskOverdue(t);
+    const slaStatus = overdue?'نقض‌شده':(t.status==='completed'?'منطبق':'در انتظار');
+    rows.push([i+1, t.title, t.group||'', t.type==='ppm'?'PPM':'روزانه', st, slaStatus,
+      t.scheduled_start||'', t.scheduled_end||'', t.started_at||'', t.completed_at||'',
+      t.started_at?durText(t.started_at,t.completed_at):'—']);
+  });
+  downloadCSV('tasks_'+today()+'.csv', rows);
+}
+
+function renderWelcome(){
+  const box = document.getElementById('welcomeBox');
+  if(!box || !CU) return;
+  box.innerHTML = '<div class="card" style="background:linear-gradient(135deg,var(--accent-soft),var(--accent-50));border-color:var(--accent)">'+
+    '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">'+
+    '<div><div style="font-size:14px;font-weight:900;color:var(--brand)">'+CU.icon+' خوش آمدید، '+esc(CU.label)+'</div>'+
+    '<div style="font-size:10px;color:var(--text-2);font-weight:700;margin-top:3px">'+toFa(today())+' — دستگاه: '+esc(getDeviceId().substring(0,12))+'…</div></div>'+
+    '<div style="font-size:30px">'+CU.icon+'</div></div></div>';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۴: بازرسی
+   ═══════════════════════════════════════════════════════════ */
+function initInspection(){
+  const b = document.getElementById('selB');
+  const s = document.getElementById('selS');
+  if(b.options.length===0){
+    b.innerHTML = BUILDINGS.map(x=>`<option value="${x.id}">${x.name}</option>`).join('');
+    const keys = Object.keys(SPACES);
+    s.innerHTML = keys.map(k=>`<option value="${k}">${SPACES[k].name}</option>`).join('');
+    document.getElementById('spGrid').innerHTML = keys.map(k=>{
+      const parts = SPACES[k].name.split(' ');
+      const ic = parts[0], lb = parts.slice(1).join(' ');
+      return `<div class="sp-card" onclick="quickLoad('${k}')"><span class="ic">${ic}</span><span class="lb">${esc(lb)}</span></div>`;
+    }).join('');
+  }
+}
+
+function quickLoad(k){
+  document.getElementById('selS').value = k;
+  loadChecklist();
+}
+
+function loadChecklist(){
+  BID = parseInt(document.getElementById('selB').value);
+  SK = document.getElementById('selS').value;
+  const d = SPACES[SK];
+  if(!d){toast('یافت نشد','err');return;}
+  CK = d.items;
+  R = {};
+  START = nowISO();
+  if(TID) clearInterval(TID);
+  
+  document.getElementById('spWrap').classList.add('hidden');
+  document.getElementById('ckWrap').classList.remove('hidden');
+  document.getElementById('scoreWrap').classList.remove('hidden');
+  document.getElementById('ckTitle').textContent = '📋 ' + d.name + ' ('+CK.length+' پارامتر)';
+  
+  CK.forEach((_,i)=>{R[i]={score:100,note:''}});
+  renderChecklist();
+  updateTotal();
+  
+  TID = setInterval(()=>{
+    const sec = Math.floor((new Date()-new Date(START))/1000);
+    const el = document.getElementById('tInsp');
+    if(el) el.textContent = '⏱ '+toFa(sec)+' ثانیه';
+  }, 1000);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function cancelInsp(){
+  if(TID) clearInterval(TID);
+  document.getElementById('spWrap').classList.remove('hidden');
+  document.getElementById('ckWrap').classList.add('hidden');
+  document.getElementById('scoreWrap').classList.add('hidden');
+}
+
+function renderChecklist(){
+  document.getElementById('ckBody').innerHTML = CK.map((it,i)=>{
+    const wc = it.critical?'critical':'normal';
+    const wl = it.critical?'🚨 بحرانی':'⚪ عادی';
+    const effectiveWeight = it.critical ? it.weight*3 : it.weight;
+    const curScore = R[i] ? R[i].score : 100;
+    let optionsHtml = '';
+    for(let v=100;v>=0;v-=5){
+      optionsHtml += '<option value="'+v+'" '+(v===curScore?'selected':'')+'>'+v+'</option>';
+    }
+    const colorCls = curScore>=90?'s100':(curScore>=75?'s75':(curScore>=50?'s50':(curScore>=25?'s25':'s0')));
+    return '<tr id="row_'+i+'">'+
+      '<td class="ck-num">'+(i+1)+'</td>'+
+      '<td class="ck-name">'+esc(it.text)+'</td>'+
+      '<td class="ck-crit"><span class="w '+wc+'">'+wl+'</span></td>'+
+      '<td class="ck-weight" title="وزن پایه: '+it.weight+' — وزن مؤثر: '+effectiveWeight+'">×'+toFa(effectiveWeight)+'</td>'+
+      '<td class="ck-val"><select id="score_'+i+'" class="'+colorCls+'" onchange="setScore('+i+',this.value)">'+optionsHtml+'</select></td>'+
+      '<td class="ck-note"><input type="text" id="note_'+i+'" value="'+esc(R[i]?R[i].note:'')+'" oninput="setNote('+i+',this.value)" placeholder="..."></td>'+
+    '</tr>';
+  }).join('');
+}
+
+function setScore(i,v){
+  let n = parseInt(v);
+  if(isNaN(n)) n = 0;
+  if(n < 0) n = 0;
+  if(n > 100) n = 100;
+  n = Math.round(n/5)*5;
+  if(!R[i]) R[i] = {score:100, note:''};
+  R[i].score = n;
+  const sel = document.getElementById('score_'+i);
+  if(sel){
+    const cls = n>=90?'s100':(n>=75?'s75':(n>=50?'s50':(n>=25?'s25':'s0')));
+    sel.className = cls;
+    sel.value = n;
+  }
+  const row = document.getElementById('row_'+i);
+  if(row){
+    const isCrit = CK[i] && CK[i].critical;
+    row.classList.toggle('crit-low', isCrit && n<50);
+  }
+  updateTotal();
+}
+
+function setNote(i,v){ if(!R[i]) R[i]={score:100,note:''}; R[i].note=v; }
+function allOK(){
+  CK.forEach((_,i)=>{ if(!R[i]) R[i]={score:100,note:''}; R[i].score = 100; });
+  renderChecklist();
+  updateTotal();
+}
+
+function updateTotal(){
+  let totalWeightedScore = 0, totalEffectiveWeight = 0, cc = 0, answered = 0;
+  CK.forEach((it,i)=>{
+    const r = R[i];
+    if(r){
+      answered++;
+      const effWeight = it.critical ? it.weight * 3 : it.weight;
+      totalWeightedScore += r.score * effWeight;
+      totalEffectiveWeight += effWeight;
+      if(it.critical && r.score < 50) cc++;
+    }
+  });
+  const finalScore = totalEffectiveWeight > 0 ? Math.round(totalWeightedScore / totalEffectiveWeight) : 0;
+  document.getElementById('fScore').textContent = toFa(finalScore);
+  const appa = getAppaLevel(finalScore);
+  const appaInfo = APPA_LEVELS[appa];
+  document.getElementById('appaBadge').textContent = 'APPA Level ' + toFa(appa) + ' — ' + appaInfo.fa;
+  let lbl = '';
+  if(cc>0) lbl='🚨 '+toFa(cc)+' مورد بحرانی — مداخله فوری';
+  else if(finalScore>=90) lbl='✅ APPA Level 1 — عالی';
+  else if(finalScore>=75) lbl='👍 خوب';
+  else if(finalScore>=60) lbl='⚠️ متوسط';
+  else if(finalScore>=40) lbl='🔴 ضعیف';
+  else lbl='🚨 عدم انطباق جدی';
+  document.getElementById('fLabel').textContent = lbl;
+  document.getElementById('fBar').style.width = finalScore+'%';
+  document.getElementById('cDone').textContent = toFa(answered)+' از '+toFa(CK.length);
+  document.getElementById('cCrit').textContent = '🚨 '+toFa(cc)+' بحرانی';
+}
+
+function submitInsp(){
+  let invalid = false;
+  CK.forEach((_,i)=>{
+    const r = R[i];
+    if(!r || typeof r.score !== 'number' || r.score < 0 || r.score > 100) invalid = true;
+  });
+  if(invalid){ toast('همه آیتم‌ها باید بین ۰ و ۱۰۰ امتیاز داشته باشند', 'err'); return; }
+  
+  let totalWeightedScore = 0, totalWeight = 0, cc = 0;
+  const items = CK.map((it,i)=>{
+    const r = R[i];
+    const effWeight = it.critical ? it.weight * 3 : it.weight;
+    totalWeightedScore += r.score * effWeight;
+    totalWeight += effWeight;
+    if(it.critical && r.score < 50) cc++;
+    return {code: it.code, text: it.text, weight: it.weight, critical: it.critical, score: r.score, note: r.note};
+  });
+  const pct = totalWeight > 0 ? Math.round(totalWeightedScore / totalWeight) : 0;
+  const appa = getAppaLevel(pct);
+  const bld = BUILDINGS.find(b=>b.id===BID);
+  
+  const ins = {
+    id: uid('i'), device_id: getDeviceId(), role: CU.role, role_label: CU.label,
+    building_id: BID, building_name: bld?bld.name:'—',
+    space: SK, space_name: SPACES[SK].name,
+    score: pct, appa_level: appa,
+    status: cc>0?'Critical':(pct>=90?'Level1':(pct>=75?'Good':'NeedsAction')),
+    inspector_role: CU.label,
+    started_at: START, submitted_at: nowISO(),
+    critical_count: cc, findings: document.getElementById('findings').value, items: items
+  };
+  
+  const ins_all = load(LK.ins) || [];
+  ins_all.push(ins);
+  save(LK.ins, ins_all);
+  markPending();
+  
+  if(cc>0 || pct<75){
+    const ncr_all = load(LK.ncrs) || [];
+    const impact = cc>0 ? 5 : 3;
+    const urgency = cc>0 ? 5 : (pct<60 ? 4 : 2);
+    const priority = determinePriority(impact, urgency);
+    ncr_all.push({
+      id:uid('n'),
+      code:'NC-'+Date.now().toString(36).toUpperCase(),
+      device_id: getDeviceId(), role: CU.role, role_label: CU.label,
+      building_name: ins.building_name,
+      space_name: ins.space_name,
+      title:'بازرسی '+ins.space_name+' — امتیاز '+pct,
+      description: ins.findings || (cc>0 ? toFa(cc)+' مورد بحرانی' : 'موارد متعدد عدم انطباق'),
+      severity: priority, priority: priority,
+      status:'open',
+      created_at: nowISO(),
+      assigned_to: null, corrective_action: null, verified_by: null, closed_at: null
+    });
+    save(LK.ncrs, ncr_all);
+  }
+  
+  if(TID) clearInterval(TID);
+  toast('✅ ثبت شد — امتیاز '+toFa(pct)+' (APPA '+toFa(appa)+')', 'ok');
+  setTimeout(()=>navigate('dashboard'), 900);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۵: NCR
+   ═══════════════════════════════════════════════════════════ */
+function loadNCRs(){
+  NCRS = load(LK.ncrs) || [];
+  renderNCR();
+}
+
+function setNcrF(f){
+  NCR_F = f;
+  document.querySelectorAll('#sec-ncr .tab').forEach((b,i)=>{
+    b.classList.toggle('on', ['all','open','progress','pending','closed','Critical'][i]===f);
+  });
+  renderNCR();
+}
+
+function isNcrOverdue(n){
+  if(n.status==='closed') return false;
+  if(!SLA_TARGETS[n.severity]) return false;
+  const target = SLA_TARGETS[n.severity].resolution_hours * 3600 * 1000;
+  return (new Date() - new Date(n.created_at)) > target;
+}
+
+function renderNCR(){
+  const q = (document.getElementById('ncrSearch').value||'').trim().toLowerCase();
+  let a = NCRS;
+  if(NCR_F==='open') a = a.filter(n=>n.status==='open');
+  else if(NCR_F==='progress') a = a.filter(n=>n.status==='progress');
+  else if(NCR_F==='pending') a = a.filter(n=>n.status==='pending');
+  else if(NCR_F==='closed') a = a.filter(n=>n.status==='closed');
+  else if(NCR_F==='Critical') a = a.filter(n=>n.severity==='Critical');
+  if(q) a = a.filter(n=>(n.title||'').toLowerCase().includes(q) || (n.code||'').toLowerCase().includes(q) || (n.building_name||'').toLowerCase().includes(q));
+  
+  const el = document.getElementById('ncrList');
+  if(!a.length){ el.innerHTML = '<div class="card" style="text-align:center;color:#8895A4;padding:16px">✨ موردی نیست</div>'; return; }
+  
+  el.innerHTML = a.map(n=>{
+    const overdue = isNcrOverdue(n);
+    const cl = n.severity==='Critical'?'c':(n.severity==='Major'?'m':'n');
+    const cc = n.status==='closed'?'closed':(overdue?'overdue':'');
+    const stB = n.severity==='Critical'?'r':(n.severity==='Major'?'o':'b');
+    const sevFa = n.severity==='Critical'?'بحرانی':(n.severity==='Major'?'عمده':'جزئی');
+    
+    const steps = ['open','progress','pending','closed'];
+    const stepLabels = ['باز','در اقدام','در انتظار','بسته'];
+    const curIdx = steps.indexOf(n.status);
+    const workflowHtml = steps.map((s,i)=>{
+      const cls = i<curIdx?'done':(i===curIdx?'current':'');
+      return '<span class="wf-step '+cls+'">'+stepLabels[i]+'</span>';
+    }).join('');
+    
+    let slaHtml = '';
+    if(n.status!=='closed' && SLA_TARGETS[n.severity]){
+      const target = SLA_TARGETS[n.severity].resolution_hours * 3600 * 1000;
+      const elapsed = new Date() - new Date(n.created_at);
+      const pct = Math.min(100, Math.round(elapsed / target * 100));
+      const color = pct>=100?'#DC2626':(pct>=75?'#F59E0B':'#10B981');
+      slaHtml = '<div class="sla-bar"><div style="width:'+pct+'%;background:'+color+'"></div></div>'+
+        '<div style="font-size:9px;font-weight:800;color:'+color+'">SLA: '+toFa(pct)+'% — '+(overdue?'🚨 نقض شده':'در پیگیری')+'</div>';
+    }
+    
+    let btn = '';
+    if(CU.role==='qc_staff' || CU.role==='support_manager'){
+      if(n.status==='open'){
+        btn = '<button class="btn orange sm" style="margin-top:5px" onclick="startNcr(\''+n.id+'\')">▶ شروع اقدام</button>';
+      } else if(n.status==='progress'){
+        btn = '<button class="btn green sm" style="margin-top:5px" onclick="submitNcrFix(\''+n.id+'\')">✓ ثبت اصلاح</button>';
+      } else if(n.status==='pending'){
+        if(CU.role==='qc_staff'){
+          btn = '<button class="btn green sm" style="margin-top:5px" onclick="verifyNcr(\''+n.id+'\')">✅ تأیید و بستن</button>';
+        } else {
+          btn = '<span style="font-size:10px;color:var(--accent-2);font-weight:800">🕓 در انتظار تأیید QC</span>';
+        }
+      }
+    }
+    
+    return '<div class="ncr '+cl+' '+cc+'">'+
+      '<span class="bdg '+stB+'">'+sevFa+'</span>'+
+      '<h5>'+esc(n.title)+'</h5>'+
+      '<div class="meta">🔖 '+esc(n.code)+' • 🏢 '+esc(n.building_name||'—')+' • 📅 '+esc((n.created_at||'').substring(0,16))+'</div>'+
+      '<div class="desc">'+esc(n.description)+'</div>'+
+      '<div class="workflow">'+workflowHtml+'</div>'+
+      slaHtml+
+      btn+
+    '</div>';
+  }).join('');
+}
+
+function startNcr(id){
+  const a = load(LK.ncrs) || [];
+  const n = a.find(x=>x.id===id);
+  if(!n) return;
+  n.status = 'progress';
+  n.assigned_to = CU.label;
+  save(LK.ncrs, a);
+  markPending();
+  toast('▶ اقدام آغاز شد', 'warn');
+  renderNCR();
+}
+
+function submitNcrFix(id){
+  const action = prompt('اقدام اصلاحی انجام‌شده:');
+  if(!action) return;
+  const a = load(LK.ncrs) || [];
+  const n = a.find(x=>x.id===id);
+  if(!n) return;
+  n.status = 'pending';
+  n.corrective_action = action;
+  n.fixed_at = nowISO();
+  save(LK.ncrs, a);
+  markPending();
+  toast('✓ در انتظار تأیید QC', 'ok');
+  renderNCR();
+}
+
+function verifyNcr(id){
+  const a = load(LK.ncrs) || [];
+  const n = a.find(x=>x.id===id);
+  if(!n) return;
+  n.status = 'closed';
+  n.verified_by = CU.label;
+  n.closed_at = nowISO();
+  save(LK.ncrs, a);
+  markPending();
+  toast('✅ تأیید و بسته شد', 'ok');
+  renderNCR();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۶: حضور و غیاب
+   ═══════════════════════════════════════════════════════════ */
+function loadAttendance(){
+  const ATT = load(LK.att) || [];
+  const todayStr = today();
+  const deviceId = getDeviceId();
+  const my = ATT.filter(a=>a.device_id === deviceId);
+  const todayRec = my.find(a=>a.date===todayStr);
+  
+  const box = document.getElementById('todayBox');
+  if(!todayRec || !todayRec.check_in){
+    box.innerHTML = '<p style="text-align:center;color:#8895A4;padding:12px;font-weight:700;font-size:12px">هنوز ورود ثبت نشده</p>';
+  } else {
+    const dur = todayRec.check_out ? durText(todayRec.check_in, todayRec.check_out) : durText(todayRec.check_in, null);
+    box.innerHTML = '<div class="kv">'+
+      '<div class="k">تاریخ:</div><div class="v">'+toFa(todayRec.date)+'</div>'+
+      '<div class="k">ورود:</div><div class="v">'+hhmmss(todayRec.check_in,true)+'</div>'+
+      '<div class="k">خروج:</div><div class="v">'+(todayRec.check_out?hhmmss(todayRec.check_out,true):'—')+'</div>'+
+      '<div class="k">مدت حضور:</div><div class="v" style="color:#FF7A00">'+dur+'</div>'+
+      '</div>';
+  }
+  
+  const hist = my.slice().reverse().slice(0,10);
+  const hEl = document.getElementById('histList');
+  if(!hist.length){ hEl.innerHTML = '<div class="empty"><span class="ic">📜</span>سابقه‌ای نیست</div>'; return; }
+  hEl.innerHTML = '<div class="tbl-wrap"><div class="tbl-scroll"><table class="tbl"><thead><tr><th>تاریخ</th><th>ورود</th><th>خروج</th><th>مدت</th></tr></thead><tbody>'+
+    hist.map(r=>'<tr><td>'+toFa(r.date)+'</td><td class="time">'+(r.check_in?hhmmss(r.check_in,true):'—')+'</td><td class="time">'+(r.check_out?hhmmss(r.check_out,true):'—')+'</td><td class="dur">'+(r.check_in?durText(r.check_in,r.check_out):'—')+'</td></tr>').join('')+
+    '</tbody></table></div></div>';
+}
+
+function checkIn(){
+  const ATT = load(LK.att) || [];
+  const todayStr = today();
+  const deviceId = getDeviceId();
+  const existing = ATT.find(a=>a.device_id===deviceId && a.date===todayStr);
+  if(existing && existing.check_in){ toast('قبلاً ورود ثبت شده', 'warn'); return; }
+  if(existing){
+    existing.check_in = nowISO();
+  } else {
+    ATT.push({
+      device_id: deviceId,
+      role: CU.role,
+      role_label: CU.label,
+      date: todayStr,
+      check_in: nowISO(),
+      check_out: null
+    });
+  }
+  save(LK.att, ATT);
+  markPending();
+  toast('✅ ورود ثبت شد', 'ok');
+  loadAttendance();
+}
+
+function checkOut(){
+  const ATT = load(LK.att) || [];
+  const todayStr = today();
+  const deviceId = getDeviceId();
+  const rec = ATT.find(a=>a.device_id===deviceId && a.date===todayStr);
+  if(!rec || !rec.check_in){ toast('ابتدا ورود ثبت کنید', 'err'); return; }
+  if(rec.check_out){ toast('قبلاً خروج ثبت شده', 'warn'); return; }
+  rec.check_out = nowISO();
+  save(LK.att, ATT);
+  markPending();
+  toast('🚪 خروج ثبت شد', 'ok');
+  loadAttendance();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۷: شرح وظایف
+   ═══════════════════════════════════════════════════════════ */
+function loadManuals(){
+  const tabs = document.getElementById('manualTabs');
+  const keys = Object.keys(MANUALS);
+  if(!MANUAL_TAB || !MANUALS[MANUAL_TAB]) MANUAL_TAB = keys[0];
+  tabs.innerHTML = keys.map(k=>`<button class="tab ${k===MANUAL_TAB?'on':''}" onclick="showManual('${k}')">${k}</button>`).join('');
+  document.getElementById('manualContent').innerHTML = '<div class="manual">'+esc(MANUALS[MANUAL_TAB])+'</div>';
+}
+
+function showManual(k){
+  MANUAL_TAB = k;
+  loadManuals();
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۸: گزارش KPI
+   ═══════════════════════════════════════════════════════════ */
+function calculateKPIs(){
+  const tasks = ALL_TASKS;
+  const totalTasks = tasks.length;
+  const doneTasks = tasks.filter(t=>t.status==='completed').length;
+  const overdueTasks = tasks.filter(t=>isTaskOverdue(t)).length;
+  const ppmTasks = tasks.filter(t=>t.type==='ppm');
+  const ppmDone = ppmTasks.filter(t=>t.status==='completed').length;
+  const ppmCompliance = ppmTasks.length > 0 ? Math.round(ppmDone / ppmTasks.length * 100) : 100;
+  
+  const ncrs = load(LK.ncrs) || [];
+  const totalNcr = ncrs.length;
+  const closedNcr = ncrs.filter(n=>n.status==='closed').length;
+  const openNcr = ncrs.filter(n=>n.status!=='closed').length;
+  const criticalNcr = ncrs.filter(n=>n.severity==='Critical' && n.status!=='closed').length;
+  const overdueNcr = ncrs.filter(n=>isNcrOverdue(n)).length;
+  const ncrClosureRate = totalNcr > 0 ? Math.round(closedNcr / totalNcr * 100) : 100;
+  
+  const ncrWithSla = ncrs.filter(n=>SLA_TARGETS[n.severity]);
+  const ncrOnSla = ncrWithSla.filter(n=>{
+    if(n.status==='closed'){
+      const target = SLA_TARGETS[n.severity].resolution_hours * 3600 * 1000;
+      return (new Date(n.closed_at) - new Date(n.created_at)) <= target;
+    }
+    return !isNcrOverdue(n);
+  });
+  const slaCompliance = ncrWithSla.length > 0 ? Math.round(ncrOnSla.length / ncrWithSla.length * 100) : 100;
+  
+  const ins = load(LK.ins) || [];
+  const totalIns = ins.length;
+  const todayIns = ins.filter(i=>(i.submitted_at||'').startsWith(today())).length;
+  const avgScore = totalIns > 0 ? Math.round(ins.reduce((s,i)=>s+(i.score||0),0)/totalIns) : 0;
+  const criticalIns = ins.filter(i=>i.critical_count>0).length;
+  
+  const closedNcrList = ncrs.filter(n=>n.status==='closed' && n.created_at && n.closed_at);
+  const mttrHours = closedNcrList.length > 0 
+    ? Math.round(closedNcrList.reduce((s,n)=>s+(new Date(n.closed_at)-new Date(n.created_at))/3600000, 0) / closedNcrList.length * 10) / 10
+    : 0;
+  
+  return {
+    totalTasks, doneTasks, overdueTasks,
+    ppmCompliance, ppmTotal: ppmTasks.length,
+    totalNcr, closedNcr, openNcr, criticalNcr, overdueNcr,
+    ncrClosureRate, slaCompliance,
+    totalIns, todayIns, avgScore, criticalIns,
+    mttrHours
+  };
+}
+
+function loadReports(){
+  const k = calculateKPIs();
+  const el = document.getElementById('reportsContent');
+  
+  const kpiCards = [
+    {v: toFa(k.slaCompliance)+'%', l:'SLA Compliance', t:'انطباق با SLA', cls: k.slaCompliance>=95?'good':(k.slaCompliance>=80?'warn':'bad')},
+    {v: toFa(k.ppmCompliance)+'%', l:'PPM Compliance', t:'انطباق PM', cls: k.ppmCompliance>=90?'good':(k.ppmCompliance>=70?'warn':'bad')},
+    {v: toFa(k.ncrClosureRate)+'%', l:'NCR Closure', t:'نرخ بستن NCR', cls: k.ncrClosureRate>=90?'good':(k.ncrClosureRate>=70?'warn':'bad')},
+    {v: toFa(k.mttrHours)+'h', l:'MTTR', t:'میانگین رفع NCR', cls: k.mttrHours<=4?'good':(k.mttrHours<=8?'warn':'bad')},
+    {v: toFa(k.avgScore), l:'Avg Inspection', t:'میانگین بازرسی', cls: k.avgScore>=90?'good':(k.avgScore>=75?'warn':'bad')},
+    {v: toFa(k.criticalNcr), l:'Critical NCR', t:'NCR بحرانی باز', cls: k.criticalNcr===0?'good':'bad'},
+    {v: toFa(k.overdueNcr), l:'Overdue NCR', t:'NCR عقب‌افتاده', cls: k.overdueNcr===0?'good':'bad'},
+    {v: toFa(k.overdueTasks), l:'Overdue Tasks', t:'وظایف عقب‌افتاده', cls: k.overdueTasks===0?'good':'bad'}
+  ];
+  
+  el.innerHTML = 
+    '<div class="card"><div class="card-head"><div class="card-title">📊 داشبورد KPI</div>'+
+    '<button class="btn gray sm" onclick="printPage()">🖨</button></div>'+
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:7px">'+
+    kpiCards.map(c=>'<div class="kpi-card '+c.cls+'"><div class="k-v">'+c.v+'</div><div class="k-l">'+c.l+'</div><div class="k-t">'+c.t+'</div></div>').join('')+
+    '</div></div>'+
+    
+    '<div class="card"><div class="card-head"><div class="card-title">🔍 توزیع APPA Levels</div></div>'+
+    renderAppaChart()+
+    '</div>'+
+    
+    '<div class="card"><div class="card-head"><div class="card-title">📋 خلاصه وظایف</div></div>'+
+    '<div class="kv">'+
+    '<div class="k">کل وظایف:</div><div class="v">'+toFa(k.totalTasks)+'</div>'+
+    '<div class="k">تکمیل‌شده:</div><div class="v">'+toFa(k.doneTasks)+'</div>'+
+    '<div class="k">عقب‌افتاده:</div><div class="v" style="color:#DC2626">'+toFa(k.overdueTasks)+'</div>'+
+    '<div class="k">وظایف PPM:</div><div class="v">'+toFa(k.ppmTotal)+'</div>'+
+    '</div></div>'+
+    
+    '<div class="card"><div class="card-head"><div class="card-title">⚠️ خلاصه NCR</div></div>'+
+    '<div class="kv">'+
+    '<div class="k">کل NCR:</div><div class="v">'+toFa(k.totalNcr)+'</div>'+
+    '<div class="k">باز:</div><div class="v" style="color:#FF7A00">'+toFa(k.openNcr)+'</div>'+
+    '<div class="k">بسته:</div><div class="v" style="color:#27AE60">'+toFa(k.closedNcr)+'</div>'+
+    '<div class="k">بحرانی باز:</div><div class="v" style="color:#DC2626">'+toFa(k.criticalNcr)+'</div>'+
+    '<div class="k">عقب‌افتاده:</div><div class="v" style="color:#DC2626">'+toFa(k.overdueNcr)+'</div>'+
+    '</div></div>'+
+    
+    '<div class="card"><div class="card-head"><div class="card-title">🔍 خلاصه بازرسی‌ها</div></div>'+
+    '<div class="kv">'+
+    '<div class="k">کل بازرسی:</div><div class="v">'+toFa(k.totalIns)+'</div>'+
+    '<div class="k">امروز:</div><div class="v">'+toFa(k.todayIns)+'</div>'+
+    '<div class="k">میانگین امتیاز:</div><div class="v">'+toFa(k.avgScore)+'</div>'+
+    '<div class="k">دارای Critical:</div><div class="v" style="color:#DC2626">'+toFa(k.criticalIns)+'</div>'+
+    '</div></div>'+
+    
+    '<div class="card"><div class="card-head"><div class="card-title">📖 راهنمای APPA Levels</div></div>'+
+    renderAppaGuide()+
+    '</div>';
+}
+
+function renderAppaChart(){
+  const ins = load(LK.ins) || [];
+  const counts = {"1":0,"2":0,"3":0,"4":0,"5":0};
+  ins.forEach(i=>{ if(i.appa_level && counts[i.appa_level]!==undefined) counts[i.appa_level]++; });
+  const max = Math.max(1, ...Object.values(counts));
+  const labels = {"1":"L1","2":"L2","3":"L3","4":"L4","5":"L5"};
+  return '<div class="bar-chart">'+
+    Object.keys(counts).map(k=>{
+      const h = Math.round(counts[k]/max*100);
+      return '<div class="bar" style="height:'+Math.max(6,h)+'%">'+toFa(counts[k])+'<span>'+labels[k]+'</span></div>';
+    }).join('')+
+    '</div>';
+}
+
+function renderAppaGuide(){
+  return '<div class="appa-grid">'+
+    Object.keys(APPA_LEVELS).map(k=>{
+      const lvl = APPA_LEVELS[k];
+      return '<div class="appa-card l'+k+'">'+
+        '<div class="appa-title">Level '+toFa(k)+' — '+lvl.fa+'</div>'+
+        '<div class="appa-range">'+toFa(lvl.range)+' — '+lvl.name+'</div>'+
+        '<ul>'+lvl.criteria.map(c=>'<li>'+esc(c)+'</li>').join('')+'</ul>'+
+        '</div>';
+    }).join('')+
+    '</div>';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۱۹: دستگاه‌های فعال
+   ═══════════════════════════════════════════════════════════ */
+function loadTeam(){
+  const el = document.getElementById('teamContent');
+  const devices = new Map();
+  
+  const tasks = load(LK.tasks) || {byDevice:{}};
+  if(tasks.byDevice){
+    Object.keys(tasks.byDevice).forEach(key=>{
+      const [devId, role] = key.split('::');
+      if(!devices.has(devId)) devices.set(devId, {id: devId, role, tasks: 0, inspections: 0, ncrs: 0});
+      devices.get(devId).tasks += tasks.byDevice[key].length;
+    });
+  }
+  
+  const ins = load(LK.ins) || [];
+  ins.forEach(i=>{
+    if(!i.device_id) return;
+    if(!devices.has(i.device_id)) devices.set(i.device_id, {id: i.device_id, role: i.role, tasks: 0, inspections: 0, ncrs: 0});
+    devices.get(i.device_id).inspections++;
+  });
+  
+  const ncrs = load(LK.ncrs) || [];
+  ncrs.forEach(n=>{
+    if(!n.device_id) return;
+    if(!devices.has(n.device_id)) devices.set(n.device_id, {id: n.device_id, role: n.role, tasks: 0, inspections: 0, ncrs: 0});
+    devices.get(n.device_id).ncrs++;
+  });
+  
+  const list = Array.from(devices.values());
+  if(!list.length){
+    el.innerHTML = '<div class="empty"><span class="ic">📱</span>هنوز دستگاه دیگری متصل نشده</div>';
+    return;
+  }
+  
+  const roleCounts = {};
+  list.forEach(d=>{
+    const lbl = ROLES[d.role]?.label || d.role;
+    roleCounts[lbl] = (roleCounts[lbl] || 0) + 1;
+  });
+  
+  el.innerHTML = 
+    '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:6px;margin-bottom:10px">'+
+    Object.keys(roleCounts).map(lbl=>'<div class="kpi" style="cursor:default"><div class="v">'+toFa(roleCounts[lbl])+'</div><div class="l">'+lbl+'</div></div>').join('')+
+    '</div>'+
+    '<div class="tbl-wrap"><div class="tbl-scroll"><table class="tbl">'+
+    '<thead><tr><th>#</th><th>شناسه</th><th>سمت</th><th>وظایف</th><th>بازرسی</th><th>NCR</th></tr></thead>'+
+    '<tbody>'+list.map((d,i)=>'<tr>'+
+      '<td>'+(i+1)+'</td>'+
+      '<td style="font-family:monospace;direction:ltr;font-size:9px">'+esc(d.id.substring(0,14))+'…</td>'+
+      '<td class="nm">'+esc(ROLES[d.role]?.label || d.role)+'</td>'+
+      '<td>'+toFa(d.tasks)+'</td>'+
+      '<td>'+toFa(d.inspections)+'</td>'+
+      '<td>'+toFa(d.ncrs)+'</td>'+
+    '</tr>').join('')+'</tbody></table></div></div>';
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۲۰: ساختمان‌ها
+   ═══════════════════════════════════════════════════════════ */
+function loadBuildings(){
+  const tb = document.getElementById('bldBody');
+  if(!tb) return;
+  tb.innerHTML = BUILDINGS.map((b,i)=>'<tr><td>'+(i+1)+'</td><td class="nm">'+esc(b.name)+'</td><td>'+toFa(b.area)+'</td><td>'+toFa(b.staff)+'</td><td>'+toFa(b.restrooms)+'</td><td>'+toFa(b.floors)+'</td></tr>').join('');
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۲۱: تنظیمات و همگام‌سازی
+   ═══════════════════════════════════════════════════════════ */
+function loadSettings(){
+  const url = localStorage.getItem(LK.syncUrl) || '';
+  document.getElementById('syncUrl').value = url;
+  document.getElementById('devId').textContent = getDeviceId();
+  document.getElementById('devRole').textContent = CU.label;
+  const last = localStorage.getItem(LK.lastSync);
+  document.getElementById('lastSync').textContent = last ? new Date(last).toLocaleString('fa-IR') : '—';
+  document.getElementById('pendingCount').textContent = toFa(countPending());
+  
+  const pending = countPending();
+  const info = document.getElementById('syncInfo');
+  if(!url){
+    info.innerHTML = '<span class="bad">⚠️ سرور تنظیم نشده</span><br>داده‌ها فقط روی این دستگاه ذخیره می‌شوند. برای چندکاربره، آدرس سرور را از مدیر پشتیبانی بگیرید و وارد کنید.';
+  } else if(pending === 0){
+    info.innerHTML = '<span class="ok">✅ همگام‌سازی شده</span><br>آخرین: '+ (last ? new Date(last).toLocaleString('fa-IR') : '—');
+  } else {
+    info.innerHTML = '<span class="bad">🔴 '+toFa(pending)+' تغییر همگام‌نشده</span><br>دکمه همگام‌سازی را بزنید.';
+  }
+  
+  // اقدامات مدیریتی
+  const adminEl = document.getElementById('adminActions');
+  if(CU.role === 'support_manager'){
+    adminEl.innerHTML = '<div class="btn-row">' +
+      '<button class="btn red sm" onclick="clearLocalData()">🗑 پاک کردن داده‌های محلی</button>' +
+      '<button class="btn gray sm" onclick="clearSync()">🔌 حذف آدرس سرور</button>' +
+      '</div>' +
+      '<div style="font-size:10px;color:var(--text-3);font-weight:700;margin-top:6px;line-height:1.6">⚠️ پاک کردن داده‌های محلی فقط روی همین گوشی اثر دارد. داده‌های سرور دست‌نخورده می‌مانند.</div>';
+  } else {
+    adminEl.innerHTML = '';
+  }
+}
+
+function saveSyncUrl(){
+  const url = document.getElementById('syncUrl').value.trim().replace(/\/$/, '');
+  if(url && !/^https?:\/\//.test(url)){
+    toast('آدرس باید با http:// یا https:// شروع شود', 'err');
+    return;
+  }
+  localStorage.setItem(LK.syncUrl, url);
+  toast('✅ ذخیره شد', 'ok');
+  loadSettings();
+  updateSyncBanner();
+}
+
+function clearSync(){
+  if(!confirm('آدرس سرور پاک شود؟')) return;
+  localStorage.removeItem(LK.syncUrl);
+  localStorage.removeItem(LK.lastSync);
+  toast('🗑 پاک شد', 'ok');
+  loadSettings();
+  updateSyncBanner();
+}
+
+function clearLocalData(){
+  if(!confirm('همه داده‌های محلی این دستگاه پاک شوند؟\n(بازرسی‌ها، NCRها، وظایف، حضور و غیاب)')) return;
+  if(!confirm('مطمئن هستید؟ این عمل قابل بازگشت نیست.')) return;
+  localStorage.removeItem(LK.tasks);
+  localStorage.removeItem(LK.ncrs);
+  localStorage.removeItem(LK.ins);
+  localStorage.removeItem(LK.att);
+  localStorage.removeItem(LK.pending);
+  toast('🗑 داده‌های محلی پاک شد', 'ok');
+  setTimeout(()=>location.reload(), 900);
+}
+
+function countPending(){
+  return (load(LK.pending) || []).length;
+}
+
+function markPending(){
+  const p = load(LK.pending) || [];
+  if(!p.includes('*')){ p.push('*'); save(LK.pending, p); }
+  updateSyncBanner();
+  const btn = document.getElementById('syncBtn');
+  if(btn) btn.classList.add('has-pending');
+}
+
+function updateSyncBanner(){
+  const url = localStorage.getItem(LK.syncUrl);
+  const banner = document.getElementById('syncBanner');
+  const text = document.getElementById('syncBannerText');
+  const pending = countPending();
+  
+  if(!url){
+    banner.classList.add('active');
+    text.textContent = '⚠️ آفلاین — سرور تنظیم نشده';
+    return;
+  }
+  if(pending > 0){
+    banner.classList.add('active');
+    text.textContent = '🔴 ' + toFa(pending) + ' تغییر همگام‌نشده';
+    return;
+  }
+  banner.classList.remove('active');
+  const btn = document.getElementById('syncBtn');
+  if(btn) btn.classList.remove('has-pending');
+}
+
+async function syncNow(){
+  const url = localStorage.getItem(LK.syncUrl);
+  if(!url){
+    toast('آدرس سرور تنظیم نشده — به تنظیمات بروید', 'err');
+    return;
+  }
+  const btn = document.getElementById('syncBtn');
+  if(btn) btn.innerHTML = '<span class="spinner"></span>';
+  
+  try {
+    const deviceId = getDeviceId();
+    const payload = {
+      device_id: deviceId,
+      role: CU.role,
+      role_label: CU.label,
+      timestamp: nowISO(),
+      data: {
+        tasks: getTasks(),
+        inspections: (load(LK.ins) || []).filter(x=>x.device_id===deviceId),
+        ncrs: (load(LK.ncrs) || []).filter(x=>x.device_id===deviceId),
+        attendance: (load(LK.att) || []).filter(x=>x.device_id===deviceId)
+      }
+    };
+    
+    const syncRes = await fetch(url + '/sync', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(payload)
+    });
+    
+    if(!syncRes.ok) throw new Error('Sync failed: ' + syncRes.status);
+    
+    const dataRes = await fetch(url + '/data');
+    if(!dataRes.ok) throw new Error('Fetch failed: ' + dataRes.status);
+    const aggregated = await dataRes.json();
+    
+    // ادغام داده‌های تجمیعی برای مدیر و QC
+    if(CU.role === 'support_manager' || CU.role === 'qc_staff'){
+      if(Array.isArray(aggregated.inspections)){
+        const local = load(LK.ins) || [];
+        aggregated.inspections.forEach(x=>{
+          const idx = local.findIndex(l=>l.id===x.id);
+          if(idx >= 0) local[idx] = x;
+          else local.push(x);
+        });
+        save(LK.ins, local);
+      }
+      if(Array.isArray(aggregated.ncrs)){
+        const local = load(LK.ncrs) || [];
+        aggregated.ncrs.forEach(x=>{
+          const idx = local.findIndex(l=>l.id===x.id);
+          if(idx >= 0) local[idx] = x;
+          else local.push(x);
+        });
+        save(LK.ncrs, local);
+      }
+    }
+    
+    localStorage.setItem(LK.lastSync, nowISO());
+    save(LK.pending, []);
+    toast('✅ همگام‌سازی شد — سرور: '+toFa(aggregated.inspections?.length||0)+' بازرسی', 'ok');
+    updateSyncBanner();
+    
+    const cur = document.querySelector('.section.active');
+    if(cur){
+      const id = cur.id.replace('sec-','');
+      if(id==='settings') loadSettings();
+      else if(id==='dashboard' || id==='tasks') loadTasks();
+      else if(id==='ncr') loadNCRs();
+      else if(id==='reports') loadReports();
+      else if(id==='team') loadTeam();
+    }
+  } catch(e) {
+    toast('خطا: ' + e.message, 'err');
+  } finally {
+    if(btn) btn.innerHTML = '🔄<span class="dot"></span>';
+  }
+}
+
+/* ═══════════════════════════════════════════════════════════
+   بخش ۲۲: شروع
+   ═══════════════════════════════════════════════════════════ */
+init();
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(err => console.log('SW:', err));
+  });
+}
+</script>
+</body>
+</html>
